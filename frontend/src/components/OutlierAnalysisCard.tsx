@@ -54,7 +54,8 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
 
       const layout = {
         barmode: "stack" as const,
-        margin: { l: 35, r: 10, t: 10, b: 30 },
+        margin: { l: 35, r: 10, t: 30, b: 30 },
+        title: { text: "Loss Rate by Transaction Group", font: { size: 11, family: "sans-serif" }, pad: 4 },
         yaxis: { range: [0, 105], tickfont: { size: 8 }, title: { text: "%", font: { size: 8 } } },
         xaxis: { tickfont: { size: 8 }, showgrid: false },
         template: "plotly_white",
