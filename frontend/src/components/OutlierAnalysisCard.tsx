@@ -106,7 +106,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
       </div>
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <div ref={chartRef} style={{ width: "100%", height: "100%", minHeight: "160px" }} />
+        <div ref={chartRef} style={{ width: "100%", height: "100%", minHeight: "175px" }} />
       </div>
     </div>
   );
