@@ -30,7 +30,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
           x: groups,
           y: lossRates,
           width: 0.5,
-          marker: { color: "#DC2626", line: { color: "white", width: 1 } },
+          marker: { color: "#DC2626" },
           name: "Loss (Profit < 0)",
           text: ["22.19%<br>(259)", "18.26%<br>(1,612)"],
           textposition: "inside",
@@ -42,7 +42,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
           x: groups,
           y: noLossRates,
           width: 0.5,
-          marker: { color: "#4582ec", line: { color: "white", width: 1 } },
+          marker: { color: "#4582ec" },
           name: "No Loss (Profit >= 0)",
           text: ["77.81%<br>(908)", "81.74%<br>(7,215)"],
           textposition: "inside",
@@ -53,38 +53,36 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
 
       const layout = {
         barmode: "stack" as const,
-        margin: { l: 50, r: 15, t: 45, b: 75 },
-        title: { 
-          text: "Loss Rate by Transaction Group", 
-          font: { size: 12, family: "sans-serif" }, 
-          y: 0.96,
-          x: 0.5, 
-          xanchor: "center" 
+        margin: { l: 50, r: 15, t: 35, b: 70 },
+        title: {
+          text: "Loss Rate by Transaction Group",
+          font: { size: 12, family: "sans-serif" },
+          x: 0.5,
+          xanchor: "center",
         },
-        yaxis: { 
-          range: [0, 100], 
-          tickfont: { size: 10 }, 
+        yaxis: {
+          range: [0, 100],
+          tickfont: { size: 10 },
           title: { text: "Share of Transactions Within Group (%)", font: { size: 10 } },
-          gridcolor: "#f0f0f0"
         },
-        xaxis: { 
-          tickfont: { size: 10 }, 
-          showgrid: false, 
-          automargin: true 
+        xaxis: {
+          tickfont: { size: 10 },
+          showgrid: false,
+          automargin: true,
         },
         template: "plotly_white",
         paper_bgcolor: "white",
         plot_bgcolor: "white",
-        legend: { 
-          x: 0.5, 
-          y: -0.25, 
-          xanchor: "center", 
-          yanchor: "top", 
-          orientation: "h", 
+        legend: {
+          x: 0.5,
+          y: -0.18,
+          xanchor: "center",
+          yanchor: "top",
+          orientation: "h",
           font: { size: 10 },
           bgcolor: "rgba(255,255,255,0.8)",
-          bordercolor: "#E9EEF5", 
-          borderwidth: 1 
+          bordercolor: "#E9EEF5",
+          borderwidth: 1,
         },
       };
 
@@ -131,7 +129,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
       </div>
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <div ref={chartRef} style={{ width: "100%", height: "100%", minHeight: "340px" }} />
+        <div ref={chartRef} style={{ width: "100%", height: "100%" }} />
       </div>
     </div>
   );
