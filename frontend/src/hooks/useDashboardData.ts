@@ -845,51 +845,57 @@ export function useDashboardData() {
       profit: qtyBinsMap[bin] || [],
     }));
 
-    // ---------- Loss Analysis by Ship Mode ----------
-    const shipModeAgg = t.groupby("Ship Mode").rollup({
+    // ---------- Loss Analysis by Outlier Status ----------
+    // Group by whether transaction is an outlier (Any Outlier column)
+    const outlierAgg = t.groupby("Any Outlier").rollup({
       total: aq.op.count(),
     });
-    const shipModeRows = shipModeAgg.objects() as Array<ObjMap & { "Ship Mode": unknown; total: unknown }>;
+    const outlierRows = outlierAgg.objects() as Array<ObjMap & { "Any Outlier": unknown; total: unknown }>;
     
-    // Get loss counts by ship mode
-    const lossByShipModeAgg = t.filter(aq.escape((d: Record<string, unknown>) => Number(d.Profit) < 0))
-      .groupby("Ship Mode")
+    // Get loss counts grouped by outlier status
+    const lossByOutlierAgg = t.filter(aq.escape((d: Record<string, unknown>) => Number(d.Profit) < 0))
+      .groupby("Any Outlier")
       .rollup({ lossCount: aq.op.count() });
-    const lossByShipModeRows = lossByShipModeAgg.objects() as Array<ObjMap & { "Ship Mode": unknown; lossCount: unknown }>;
+    const lossByOutlierRows = lossByOutlierAgg.objects() as Array<ObjMap & { "Any Outlier": unknown; lossCount: unknown }>;
     
-    const shipModeLabels = ["Standard", "Second", "First", "Same Day"];
-    const shipModeOrder = ["Standard Class", "Second Class", "First Class", "Same Day"];
+    // Create 2 groups: Outlier and Other
+    const groups = ["Outlier", "Other"];
+    const groupCounts: number[] = [
+      Number(outlierRows.find(r => String(r["Any Outlier"]) === "True")?.total ?? 0),
+      Number(outlierRows.find(r => String(r["Any Outlier"]) === "False")?.total ?? 0),
+    ];
+    const lossRowMap = new Map<string, number>();
+    for (const r of lossByOutlierRows) {
+      lossRowMap.set(String(r["Any Outlier"]), Number(r.lossCount));
+    }
+    const lossCounts: number[] = [
+      lossRowMap.get("True") ?? 0,
+      lossRowMap.get("False") ?? 0,
+    ];
+    const noLossCounts: number[] = [
+      Number(groupCounts[0]) - lossCounts[0],
+      Number(groupCounts[1]) - lossCounts[1],
+    ];
+    const lossRates: number[] = [
+      groupCounts[0] > 0 ? (lossCounts[0] / groupCounts[0]) * 100 : 0,
+      groupCounts[1] > 0 ? (lossCounts[1] / groupCounts[1]) * 100 : 0,
+    ];
+    const noLossRates: number[] = [
+      groupCounts[0] > 0 ? (noLossCounts[0] / groupCounts[0]) * 100 : 0,
+      groupCounts[1] > 0 ? (noLossCounts[1] / groupCounts[1]) * 100 : 0,
+    ];
+    
+    // Format group labels with counts
+    const formattedGroups = groups.map((g, i) => 
+      `${g} (n=${Number(groupCounts[i]).toLocaleString()})`
+    );
 
     const shipModeData: LossAnalysisResult = {
-      groups: shipModeLabels,
-      lossRates: shipModeOrder.map((label) => {
-        const row = shipModeRows.find(r => String(r["Ship Mode"]) === label);
-        if (!row) return 0;
-        const total = Number(row.total);
-        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
-        const losses = lossRow ? Number(lossRow.lossCount) : 0;
-        return total > 0 ? (losses / total) * 100 : 0;
-      }),
-      noLossRates: shipModeOrder.map((label) => {
-        const row = shipModeRows.find(r => String(r["Ship Mode"]) === label);
-        if (!row) return 0;
-        const total = Number(row.total);
-        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
-        const losses = lossRow ? Number(lossRow.lossCount) : 0;
-        return total > 0 ? ((total - losses) / total) * 100 : 100;
-      }),
-      lossCounts: shipModeOrder.map((label) => {
-        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
-        return lossRow ? Number(lossRow.lossCount) : 0;
-      }),
-      noLossCounts: shipModeOrder.map((label) => {
-        const row = shipModeRows.find(r => String(r["Ship Mode"]) === label);
-        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
-        if (!row) return 0;
-        const total = Number(row.total);
-        const losses = lossRow ? Number(lossRow.lossCount) : 0;
-        return total - losses;
-      }),
+      groups: formattedGroups,
+      lossRates,
+      noLossRates,
+      lossCounts,
+      noLossCounts,
     };
 
     const analytics: AnalyticsResult = {
