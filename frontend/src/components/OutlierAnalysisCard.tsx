@@ -29,38 +29,63 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
           type: "bar",
           x: groups,
           y: lossRates,
-          width: [0.5],
-          marker: { color: "#DC2626" },
+          width: 0.5,
+          marker: { color: "#DC2626", line: { color: "white", width: 1 } },
           name: "Loss (Profit < 0)",
-          text: ["22.19%\n(259)", "18.26%\n(1,612)"],
+          text: ["22.19%<br>(259)", "18.26%<br>(1,612)"],
           textposition: "inside",
-          textfont: { color: "white", size: 10, family: "sans-serif" },
+          textfont: { color: "white", size: 11, family: "sans-serif" },
           insidetextanchor: "middle",
         },
         {
           type: "bar",
           x: groups,
           y: noLossRates,
-          width: [0.5],
-          marker: { color: "#2563EB", opacity: 0.85 },
+          width: 0.5,
+          marker: { color: "#4582ec", line: { color: "white", width: 1 } },
           name: "No Loss (Profit >= 0)",
-          text: ["77.81%\n(908)", "81.74%\n(7,215)"],
+          text: ["77.81%<br>(908)", "81.74%<br>(7,215)"],
           textposition: "inside",
-          textfont: { color: "white", size: 10, family: "sans-serif" },
+          textfont: { color: "white", size: 11, family: "sans-serif" },
           insidetextanchor: "middle",
         },
       ];
 
       const layout = {
         barmode: "stack" as const,
-        margin: { l: 60, r: 20, t: 100, b: 70 },
-        title: { text: "Loss Rate by Transaction Group", font: { size: 14, family: "sans-serif" }, pad: 20, x: 0.5, xanchor: "center" },
-        yaxis: { range: [0, 105], tickfont: { size: 12 }, title: { text: "Share of Transactions Within Group (%)", font: { size: 12 } } },
-        xaxis: { tickfont: { size: 12 }, showgrid: false, automargin: true, padding: 20 },
+        margin: { l: 60, r: 20, t: 60, b: 100 },
+        title: { 
+          text: "Loss Rate by Transaction Group", 
+          font: { size: 16, family: "sans-serif" }, 
+          y: 0.95,
+          x: 0.5, 
+          xanchor: "center" 
+        },
+        yaxis: { 
+          range: [0, 100], 
+          tickfont: { size: 11 }, 
+          title: { text: "Share of Transactions Within Group (%)", font: { size: 12 } },
+          gridcolor: "#f0f0f0"
+        },
+        xaxis: { 
+          tickfont: { size: 11 }, 
+          showgrid: false, 
+          automargin: true 
+        },
         template: "plotly_white",
         paper_bgcolor: "white",
         plot_bgcolor: "white",
-        legend: { x: 0.5, y: -0.15, xanchor: "center", yanchor: "top", orientation: "h", font: { size: 11 }, bordercolor: "#E9EEF5", borderwidth: 1 },
+        legend: { 
+          x: 0.5, 
+          y: -0.2, 
+          xanchor: "center", 
+          yanchor: "top", 
+          orientation: "h", 
+          font: { size: 11 },
+          bgcolor: "rgba(255,255,255,0.8)",
+          bordercolor: "#E9EEF5", 
+          borderwidth: 1 
+        },
       };
 
       P.newPlot(el, data, layout, PLOTLY_CONFIG);
@@ -106,7 +131,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
       </div>
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <div ref={chartRef} style={{ width: "100%", height: "100%", minHeight: "195px" }} />
+        <div ref={chartRef} style={{ width: "100%", height: "100%", minHeight: "380px" }} />
       </div>
     </div>
   );
