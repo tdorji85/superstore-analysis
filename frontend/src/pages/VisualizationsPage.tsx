@@ -73,8 +73,8 @@ const VisualizationsPage: React.FC<VisualizationsPageProps> = ({ data }) => {
       template: "plotly_white",
       paper_bgcolor: "white",
       plot_bgcolor: "white",
-      margin: { l: 60, r: 20, t: 50, b: 50 },
-      xaxis: { title: { text: "Ship Mode", x: 0.5, xanchor: "center" }, showgrid: true, gridcolor: "#E9EEF5", showticklabels: true, tickfont: { size: 11 }, tickmargin: 10 },
+      margin: { l: 60, r: 20, t: 50, b: 70 },
+      xaxis: { title: { text: "Ship Mode", x: 0.5, xanchor: "center", y: -0.45, yanchor: "top", font: { size: 12 } }, showgrid: true, gridcolor: "#E9EEF5", showticklabels: true, tickfont: { size: 10 }, ticklabelgap: 15, tickmargin: 12 },
       yaxis: { title: { text: "Avg Profit ($)" }, rangemode: "tozero", showgrid: true, gridcolor: "#E9EEF5" },
     };
     const chartData = [
