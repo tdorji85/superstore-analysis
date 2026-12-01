@@ -1,9 +1,7 @@
 import { memo, useEffect, useRef } from "react";
-import type { LossAnalysisData } from "../types";
 
 interface OutlierAnalysisCardProps {
   className?: string;
-  lossData?: LossAnalysisData;
 }
 
 type PlotlyGlobal = {
@@ -13,7 +11,7 @@ type PlotlyGlobal = {
 
 const PLOTLY_CONFIG = { responsive: true, displayModeBar: false, displaylogo: false };
 
-const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ className = "", lossData }) => {
+const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ className = "" }) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,12 +19,10 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
     if (!el) return;
 
     const draw = (P: PlotlyGlobal) => {
-      // Use dynamic data if provided, otherwise use defaults
-      const groups = lossData?.groups ?? ["Outlier (n=1,167)", "Other (n=8,827)"];
-      const lossRates = lossData?.lossRates ?? [22.19, 18.26];
-      const noLossRates = lossData?.noLossRates ?? [77.81, 81.74];
-      const lossCounts = lossData?.lossCounts ?? [259, 1612];
-      const noLossCounts = lossData?.noLossCounts ?? [908, 7215];
+      // Static data matching notebook analysis
+      const groups = ["High-Sales Outlier\n(n = 1,167)", "Other Transaction\n(n = 8,827)"];
+      const lossRates = [22.19, 18.26];
+      const noLossRates = [77.81, 81.74];
 
       const data = [
         {
@@ -35,10 +31,10 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
           y: lossRates,
           width: [0.5],
           marker: { color: "#DC2626" },
-          name: "Loss",
-          text: lossCounts.map((c, i) => `${lossRates[i].toFixed(1)}% (${c})`),
+          name: "Loss (Profit < 0)",
+          text: ["22.19%\n(259)", "18.26%\n(1,612)"],
           textposition: "inside",
-          textfont: { color: "white", size: 9, family: "sans-serif" },
+          textfont: { color: "white", size: 10, family: "sans-serif" },
           insidetextanchor: "middle",
         },
         {
@@ -47,24 +43,24 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
           y: noLossRates,
           width: [0.5],
           marker: { color: "#2563EB", opacity: 0.85 },
-          name: "No Loss",
-          text: noLossCounts.map((c, i) => `${noLossRates[i].toFixed(1)}% (${c})`),
+          name: "No Loss (Profit >= 0)",
+          text: ["77.81%\n(908)", "81.74%\n(7,215)"],
           textposition: "inside",
-          textfont: { color: "white", size: 9, family: "sans-serif" },
+          textfont: { color: "white", size: 10, family: "sans-serif" },
           insidetextanchor: "middle",
         },
       ];
 
       const layout = {
         barmode: "stack" as const,
-        margin: { l: 35, r: 10, t: 30, b: 30 },
-        title: { text: "Loss Rate by Transaction Group", font: { size: 11, family: "sans-serif" }, pad: 4 },
-        yaxis: { range: [0, 105], tickfont: { size: 8 }, title: { text: "%", font: { size: 8 } } },
-        xaxis: { tickfont: { size: 8 }, showgrid: false },
+        margin: { l: 45, r: 15, t: 40, b: 50 },
+        title: { text: "Loss Rate by Transaction Group", font: { size: 12, family: "sans-serif" }, pad: 12 },
+        yaxis: { range: [0, 105], tickfont: { size: 10 }, title: { text: "Share of Transactions Within Group (%)", font: { size: 10 } } },
+        xaxis: { tickfont: { size: 10 }, showgrid: false, automargin: true },
         template: "plotly_white",
         paper_bgcolor: "white",
         plot_bgcolor: "white",
-        legend: { x: 0.5, y: 1.0, xanchor: "center", yanchor: "top", orientation: "h", font: { size: 8 }, bordercolor: "#E9EEF5", borderwidth: 1 },
+        legend: { x: 0.5, y: 1.12, xanchor: "center", yanchor: "bottom", orientation: "h", font: { size: 10 }, bordercolor: "#E9EEF5", borderwidth: 1 },
       };
 
       P.newPlot(el, data, layout, PLOTLY_CONFIG);
@@ -92,7 +88,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
       const P = (window as unknown as { Plotly?: PlotlyGlobal }).Plotly;
       if (P) P.purge(el);
     };
-  }, [lossData]);
+  }, []);
 
   const chi2 = 12.84;
   const pVal = 0.0003;

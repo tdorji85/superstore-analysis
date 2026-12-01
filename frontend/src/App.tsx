@@ -116,7 +116,7 @@ function App() {
             {/* Row 2: Portfolio, Outlier Analysis & Discount */}
             <section className="row row2">
               <SubCategoryCard subcat={data.subcategory} />
-              <OutlierAnalysisCard lossData={data.analytics.lossAnalysis} />
+              <OutlierAnalysisCard />
               <DiscountBandCard band={data.discount_band} />
             </section>
             <Footer />
