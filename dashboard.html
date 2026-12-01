@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Superstore Performance Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-2:#F7FAFD;
+    --line:#E2E9F2;
+    --line-soft:#EDF2F8;
+    --ink:#041F41;
+    --text:#0E2C4C;
+    --muted:#5A6B81;
+    --dim:#6E8097;
+    --blue:#0071CE;
+    --blue-deep:#00539B;
+    --blue-soft:#E7F1FB;
+    --yellow:#FFC220;
+    --yellow-deep:#E8A400;
+    --yellow-soft:#FFF5D9;
+    --shadow:0 1px 2px rgba(4,31,65,.05), 0 14px 32px -22px rgba(4,31,65,.40);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:#fff}
+  body{
+    color:var(--text);
+    font-family:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,'Inter',sans-serif;
+    font-size:13px; line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{
+    position:absolute; left:50%; top:50%; width:1600px; height:1000px;
+    transform:translate(-50%,-50%); transform-origin:center center;
+    background:#fff; padding:16px 18px 12px;
+    display:flex; flex-direction:column; gap:10px; overflow:hidden;
+    box-shadow:0 0 0 1px #E6ECF4, 0 40px 90px -50px rgba(4,31,65,.45);
+  }
+  .stage::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;
+    background:linear-gradient(90deg,var(--blue) 0 76%,var(--yellow) 76% 100%)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:20px;
+    height:46px;flex:none;border-bottom:1px solid var(--line)}
+  .brand{display:flex;gap:11px;align-items:center}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;
+    background:linear-gradient(140deg,#0071CE,#00539B);
+    display:grid;place-items:center;box-shadow:0 6px 16px -7px rgba(0,113,206,.6)}
+  .logo svg{width:19px;height:19px}
+  h1{font-size:19px;line-height:1.1;margin:0;font-weight:680;letter-spacing:-.02em;color:var(--ink)}
+  .sub{color:var(--muted);font-size:11px;margin-top:2px}
+  .chips{display:flex;gap:7px;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+    background:var(--surface-2);border:1px solid var(--line);color:#44566E;font-size:11px;white-space:nowrap}
+  .chip b{color:var(--ink);font-weight:650}
+  .chip .live{width:5px;height:5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(0,113,206,.16)}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;height:78px;flex:none}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px 8px;
+    position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  .kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .kpi-label{font-size:9px;font-weight:700;letter-spacing:.11em;color:var(--dim);white-space:nowrap}
+  .kpi-spark{width:62px;flex:none;opacity:.95}
+  .spark{display:block;width:62px;height:20px}
+  .kpi-value{font-size:23px;font-weight:680;letter-spacing:-.035em;margin:4px 0 3px;
+    font-variant-numeric:tabular-nums;line-height:1;color:var(--ink)}
+  .kpi-foot{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);min-height:16px}
+  .muted{color:var(--dim)}
+  .pill{display:inline-flex;align-items:center;padding:1x 5px;border-radius:999px;font-size:9.5px;font-weight:650;
+    background:var(--blue-soft);color:var(--blue-deep)}
+  .pill.down{background:#EDF2F8;color:var(--ink)}
+  .pill.warn{background:var(--yellow-soft);color:var(--ink)}
+  .row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;min-height:0;flex:none}
+  .row1{height:300px}.row2{height:240px}.row3{height:220px}
+  .s8{grid-column:span 8}.s7{grid-column:span 7}.s5{grid-column:span 5}
+  .s4{grid-column:span 4}.s3{grid-column:span 3}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px 10px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:7px;flex-none}
+  .eyebrow{font-size:8.5px;font-weight:700;letter-spacing:.13em;color:var(--dim);text-transform:uppercase}
+  .card h2{font-size:13px;font-weight:650;margin:2px 0 0;letter-spacing:-.01em;color:var(--ink)}
+  .legend{display:flex;gap:11px;font-size:10px;color:var(--muted);align-items:center;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .chart-wrap{flex:1;min-height:0}
+  .chart-wrap > svg, .chart-wrap > .plotly-graph-div, .chart-wrap > div > .plotly-graph-div{display:block;width:100%;height:100%}
+  text.ax{fill:var(--dim);font-size:9px;font-variant-numeric:tabular-nums}
+  text.ax-yr{fill:#5A6B81;font-size:9.5px;font-weight:650;letter-spacing:.05em}
+  text.cat{fill:#3C4F66;font-size:9.5px}
+  text.val-sm{fill:var(--ink);font-size:9px;font-weight:600;font-variant-numeric:tabular-nums}
+  text.donut-k{fill:var(--ink);font-size:18px;font-weight:680;letter-spacing:-.02em}
+  text.donut-s{fill:var(--dim);font-size:8px;font-weight:700;letter-spacing:.13em}
+  .cat-body{display:flex;align-items:center;gap:8px;flex:none}
+  .donut{width:158px;flex:none}
+  .cat-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+  .leg-row{display:grid;grid-template-columns:8px 1fr auto auto;gap:7px;align-items:center;font-size:11px}
+  .leg-row .dot{width:7px;height:7px;border-radius:2px}
+  .leg-name{color:#3C4F66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .leg-val{font-variant-numeric:tabular-nums;font-weight:650;font-size:11px;color:var(--ink)}
+  .leg-pct{color:var(--dim);font-size:9.5px;font-variant-numeric:tabular-nums;text-align:right}
+  .seg-strip{margin-top:auto;padding-top:9px;border-top:1px solid var(--line-soft);flex:none}
+  .seg-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line-soft)}
+  .seg-bar span{display:block;height:100%}
+  .seg-legend{display:flex;gap:10px;margin-top:6px;font-size:9.5px;color:var(--muted);flex-wrap:wrap}
+  .seg-legend span{display:inline-flex;align-items:center;gap:4px}
+  .seg-legend i{width:6px;height:6px;border-radius:2px}
+  .kv-1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    border-top:1px solid var(--line-soft);margin-top:7px;padding-top:7px;font-size:10.5px;color:var(--dim);flex-none}
+  .kv-1 b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+  .rrow{padding:4px 0;border-bottom:1px solid var(--line-soft)}
+  .rrow:last-child{border-bottom:0;padding-bottom:0}
+  .rrow-main{display:grid;grid-template-columns:58px 1fr 60px 70px;gap:9px;align-items:center}
+  .rname{font-size:11.5px;color:#3C4F66;font-weight:500}
+  .rtrack{height:6px;border-radius:99px;background:var(--line-soft);overflow:hidden}
+  .rfill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5FA9E4,var(--blue))}
+  .rval{font-size:11px;font-variant-numeric:tabular-nums;text-align:right;color:var(--text)}
+  .rprofit{font-size:11px;font-variant-numeric:tabular-nums;text-align:right;font-weight:650}
+  .pos{color:var(--blue-deep)} .neg{color:var(--ink)}
+  .rmeta{font-size:9px;color:var(--dim);margin:2px 0 0 67px}
+  .sep{opacity:.5;margin:0 2px}
+  .card-note{font-size:10px;color:var(--muted);line-height:1.45;margin:auto 0 0;
+    border-top:1px solid var(--line-soft);padding-top:7px;flex-none}
+  .card-note b{color:var(--ink);font-weight:650}
+  table{width:100%;border-collapse:collapse;font-size:10.5px}
+  th{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:700;
+    text-align:left;padding:0 0 4px;border-bottom:1px solid var(--line)}
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td{padding:4px 0;border-bottom:1px solid var(--line-soft);color:var(--text)}
+  tr:last-child td{border-bottom:0}
+  tr.sig td{color:var(--ink);font-weight:600}
+  .tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:9px;font-weight:650;white-space:nowrap}
+  .tag.no{background:#F1F5F9;color:#64748B}
+  .tag.yes{background:var(--blue-soft);color:var(--blue-deep)}
+  .stat-hero{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;flex-none}
+  .stat-hero b{font-size:26px;font-weight:680;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .stat-hero span{font-size:10px;color:var(--muted);line-height:1.35}
+  .stat-note{font-size:10.5px;color:var(--muted);line-height:1.45;margin:0 0 7px;flex-none}
+  .stat-note b{color:var(--ink);font-weight:650}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:10.5px;
+    border-top:1px solid var(--line-soft);padding-top:6px;margin-top:auto;flex-none}
+  .kv span{color:var(--dim)} .kv b{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink)}
+  footer{flex:none;margin-top:auto;display:flex;justify-content:space-between;gap:14px;
+    color:var(--dim);font-size:9.5px;border-top:1px solid var(--line-soft);padding-top:7px}
+  @media print{html,body{overflow:visible}.stage{transform:none;position:static;margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFC220" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 19V9M9.5 19V5M15 19v-6M20.5 19v-9"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Superstore Performance Dashboard</h1>
+        <div class="sub">Sales, profit &amp; profitability diagnostics &nbsp;·&nbsp; Jan 2011 – Dec 2014</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="live"></span>Analysis complete</span>
+      <span class="chip"><b>9,994</b> transactions</span>
+      <span class="chip"><b>5,009</b> orders</span>
+      <span class="chip"><b>793</b> customers</span>
+    </div>
+  </header>
+
+  <section class="kpis">
+
+      <div class="kpi" style="--accent:#0071CE">
+        <div class="kpi-top">
+          <span class="kpi-label">TOTAL SALES</span>
+          <span class="kpi-spark"><svg viewBox="0 0 62 20" class="spark" preserveAspectRatio="none"><path d="M 1.0,16.7 L 2.3,18.0 L 3.6,10.9 L 4.8,14.7 L 6.1,15.4 L 7.4,13.8 L 8.7,13.9 L 9.9,14.8 L 11.2,7.3 L 12.5,14.3 L 13.8,7.7 L 15.0,9.0 L 16.3,16.1 L 17.6,17.0 L 18.9,13.3 L 20.1,13.9 L 21.4,14.5 L 22.7,15.2 L 24.0,14.7 L 25.3,13.5 L 26.5,9.7 L 27.8,14.3 L 29.1,8.1 L 30.4,8.2 L 31.6,16.1 L 32.9,15.5 L 34.2,11.5 L 35.5,13.2 L 36.7,10.8 L 38.0,13.2 L 39.3,13.3 L 40.6,14.0 L 41.9,8.5 L 43.1,10.8 L 44.4,7.2 L 45.7,5.1 L 47.0,12.4 L 48.2,15.8 L 49.5,11.2 L 50.8,13.1 L 52.1,12.3 L 53.3,11.9 L 54.6,11.9 L 55.9,10.1 L 57.2,6.0 L 58.4,7.8 L 59.7,3.0 L 61.0,6.0 L 61,19 L 1,19 Z" fill="#0071CE" opacity="0.14"/><path d="M 1.0,16.7 L 2.3,18.0 L 3.6,10.9 L 4.8,14.7 L 6.1,15.4 L 7.4,13.8 L 8.7,13.9 L 9.9,14.8 L 11.2,7.3 L 12.5,14.3 L 13.8,7.7 L 15.0,9.0 L 16.3,16.1 L 17.6,17.0 L 18.9,13.3 L 20.1,13.9 L 21.4,14.5 L 22.7,15.2 L 24.0,14.7 L 25.3,13.5 L 26.5,9.7 L 27.8,14.3 L 29.1,8.1 L 30.4,8.2 L 31.6,16.1 L 32.9,15.5 L 34.2,11.5 L 35.5,13.2 L 36.7,10.8 L 38.0,13.2 L 39.3,13.3 L 40.6,14.0 L 41.9,8.5 L 43.1,10.8 L 44.4,7.2 L 45.7,5.1 L 47.0,12.4 L 48.2,15.8 L 49.5,11.2 L 50.8,13.1 L 52.1,12.3 L 53.3,11.9 L 54.6,11.9 L 55.9,10.1 L 57.2,6.0 L 58.4,7.8 L 59.7,3.0 L 61.0,6.0" fill="none" stroke="#0071CE" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="kpi-value">$2.30M</div>
+        <div class="kpi-foot"><span class="pill up">▲ 20.6%</span><span class="muted">vs 2013</span></div>
+      </div>
+      <div class="kpi" style="--accent:#FFC220">
+        <div class="kpi-top">
+          <span class="kpi-label">TOTAL PROFIT</span>
+          <span class="kpi-spark"><svg viewBox="0 0 62 20" class="spark" preserveAspectRatio="none"><path d="M 1.0,13.9 L 2.3,15.1 L 3.6,15.3 L 4.8,13.2 L 6.1,13.7 L 7.4,12.2 L 8.7,16.3 L 9.9,11.9 L 11.2,9.8 L 12.5,13.2 L 13.8,9.1 L 15.0,9.3 L 16.3,18.0 L 17.6,13.7 L 18.9,8.8 L 20.1,12.7 L 21.4,12.4 L 22.7,13.3 L 24.0,13.3 L 25.3,11.9 L 26.5,9.9 L 27.8,13.7 L 29.1,6.8 L 30.4,10.0 L 31.6,13.7 L 32.9,12.1 L 34.2,13.1 L 35.5,13.6 L 36.7,9.6 L 38.0,12.5 L 39.3,12.5 L 40.6,14.0 L 41.9,9.0 L 43.1,4.5 L 44.4,12.6 L 45.7,3.0 L 47.0,10.6 L 48.2,14.5 L 49.5,6.5 L 50.8,13.7 L 52.1,11.2 L 53.3,9.9 L 54.6,11.0 L 55.9,9.4 L 57.2,7.6 L 58.4,9.0 L 59.7,8.8 L 61.0,9.6 L 61,19 L 1,19 Z" fill="#E8A400" opacity="0.14"/><path d="M 1.0,13.9 L 2.3,15.1 L 3.6,15.3 L 4.8,13.2 L 6.1,13.7 L 7.4,12.2 L 8.7,16.3 L 9.9,11.9 L 11.2,9.8 L 12.5,13.2 L 13.8,9.1 L 15.0,9.3 L 16.3,18.0 L 17.6,13.7 L 18.9,8.8 L 20.1,12.7 L 21.4,12.4 L 22.7,13.3 L 24.0,13.3 L 25.3,11.9 L 26.5,9.9 L 27.8,13.7 L 29.1,6.8 L 30.4,10.0 L 31.6,13.7 L 32.9,12.1 L 34.2,13.1 L 35.5,13.6 L 36.7,9.6 L 38.0,12.5 L 39.3,12.5 L 40.6,14.0 L 41.9,9.0 L 43.1,4.5 L 44.4,12.6 L 45.7,3.0 L 47.0,10.6 L 48.2,14.5 L 49.5,6.5 L 50.8,13.7 L 52.1,11.2 L 53.3,9.9 L 54.6,11.0 L 55.9,9.4 L 57.2,7.6 L 58.4,9.0 L 59.7,8.8 L 61.0,9.6" fill="none" stroke="#E8A400" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="kpi-value">$286.4K</div>
+        <div class="kpi-foot"><span class="pill up">▲ 14.4%</span><span class="muted">vs 2013</span></div>
+      </div>
+      <div class="kpi" style="--accent:#041F41">
+        <div class="kpi-top">
+          <span class="kpi-label">PROFIT MARGIN</span>
+          <span class="kpi-spark"><svg viewBox="0 0 62 20" class="spark" preserveAspectRatio="none"><path d="M 1.0,6.4 L 2.3,6.2 L 3.6,11.8 L 4.8,8.1 L 6.1,8.3 L 7.4,7.4 L 8.7,12.9 L 9.9,5.9 L 11.2,8.8 L 12.5,8.5 L 13.8,8.3 L 15.0,7.9 L 16.3,18.0 L 17.6,4.6 L 18.9,3.9 L 20.1,8.1 L 21.4,7.1 L 22.7,7.7 L 24.0,8.4 L 25.3,7.4 L 26.5,8.0 L 27.8,9.2 L 29.1,6.8 L 30.4,8.6 L 31.6,7.1 L 32.9,5.0 L 34.2,9.8 L 35.5,9.7 L 36.7,7.1 L 38.0,8.4 L 39.3,8.3 L 40.6,9.8 L 41.9,7.9 L 43.1,3.0 L 44.4,10.4 L 45.7,6.1 L 47.0,6.8 L 48.2,9.5 L 49.5,4.3 L 50.8,9.8 L 52.1,7.6 L 53.3,6.6 L 54.6,7.6 L 55.9,7.4 L 57.2,8.0 L 58.4,8.1 L 59.7,9.3 L 61.0,9.0 L 61,19 L 1,19 Z" fill="#041F41" opacity="0.14"/><path d="M 1.0,6.4 L 2.3,6.2 L 3.6,11.8 L 4.8,8.1 L 6.1,8.3 L 7.4,7.4 L 8.7,12.9 L 9.9,5.9 L 11.2,8.8 L 12.5,8.5 L 13.8,8.3 L 15.0,7.9 L 16.3,18.0 L 17.6,4.6 L 18.9,3.9 L 20.1,8.1 L 21.4,7.1 L 22.7,7.7 L 24.0,8.4 L 25.3,7.4 L 26.5,8.0 L 27.8,9.2 L 29.1,6.8 L 30.4,8.6 L 31.6,7.1 L 32.9,5.0 L 34.2,9.8 L 35.5,9.7 L 36.7,7.1 L 38.0,8.4 L 39.3,8.3 L 40.6,9.8 L 41.9,7.9 L 43.1,3.0 L 44.4,10.4 L 45.7,6.1 L 47.0,6.8 L 48.2,9.5 L 49.5,4.3 L 50.8,9.8 L 52.1,7.6 L 53.3,6.6 L 54.6,7.6 L 55.9,7.4 L 57.2,8.0 L 58.4,8.1 L 59.7,9.3 L 61.0,9.0" fill="none" stroke="#041F41" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="kpi-value">12.5%</div>
+        <div class="kpi-foot"><span class="pill down">−1.0 pp</span><span class="muted">vs 2013</span></div>
+      </div>
+      <div class="kpi" style="--accent:#0071CE">
+        <div class="kpi-top">
+          <span class="kpi-label">ORDERS</span>
+          <span class="kpi-spark"><svg viewBox="0 0 62 20" class="spark" preserveAspectRatio="none"><path d="M 1.0,17.9 L 2.3,18.0 L 3.6,15.2 L 4.8,15.5 L 6.1,15.3 L 7.4,15.5 L 8.7,15.6 L 9.9,15.1 L 11.2,11.2 L 12.5,14.7 L 13.8,9.8 L 15.0,10.5 L 16.3,18.0 L 17.6,17.4 L 18.9,14.8 L 20.1,15.1 L 21.4,15.0 L 22.7,15.4 L 24.0,15.5 L 25.3,15.4 L 26.5,10.5 L 27.8,14.1 L 29.1,9.3 L 30.4,9.1 L 31.6,16.7 L 32.9,17.0 L 34.2,14.2 L 35.5,14.0 L 36.7,12.6 L 38.0,13.4 L 39.3,13.5 L 40.6,13.8 L 41.9,7.1 L 43.1,13.1 L 44.4,7.4 L 45.7,8.3 L 47.0,15.0 L 48.2,16.5 L 49.5,12.5 L 50.8,12.4 L 52.1,11.2 L 53.3,11.5 L 54.6,12.4 L 55.9,12.6 L 57.2,4.5 L 58.4,9.9 L 59.7,3.0 L 61.0,4.1 L 61,19 L 1,19 Z" fill="#0071CE" opacity="0.14"/><path d="M 1.0,17.9 L 2.3,18.0 L 3.6,15.2 L 4.8,15.5 L 6.1,15.3 L 7.4,15.5 L 8.7,15.6 L 9.9,15.1 L 11.2,11.2 L 12.5,14.7 L 13.8,9.8 L 15.0,10.5 L 16.3,18.0 L 17.6,17.4 L 18.9,14.8 L 20.1,15.1 L 21.4,15.0 L 22.7,15.4 L 24.0,15.5 L 25.3,15.4 L 26.5,10.5 L 27.8,14.1 L 29.1,9.3 L 30.4,9.1 L 31.6,16.7 L 32.9,17.0 L 34.2,14.2 L 35.5,14.0 L 36.7,12.6 L 38.0,13.4 L 39.3,13.5 L 40.6,13.8 L 41.9,7.1 L 43.1,13.1 L 44.4,7.4 L 45.7,8.3 L 47.0,15.0 L 48.2,16.5 L 49.5,12.5 L 50.8,12.4 L 52.1,11.2 L 53.3,11.5 L 54.6,12.4 L 55.9,12.6 L 57.2,4.5 L 58.4,9.9 L 59.7,3.0 L 61.0,4.1" fill="none" stroke="#0071CE" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="kpi-value">5,009</div>
+        <div class="kpi-foot"><span class="pill up">▲ 29.2%</span><span class="muted">vs 2013</span></div>
+      </div>
+      <div class="kpi" style="--accent:#FFC220">
+        <div class="kpi-top">
+          <span class="kpi-label">CUSTOMERS</span>
+          <span class="kpi-spark"><svg viewBox="0 0 62 20" class="spark" preserveAspectRatio="none"><path d="M 1.0,17.8 L 2.3,18.0 L 3.6,14.6 L 4.8,15.0 L 6.1,14.8 L 7.4,15.1 L 8.7,15.0 L 9.9,14.6 L 11.2,10.6 L 12.5,14.1 L 13.8,8.9 L 15.0,9.3 L 16.3,18.0 L 17.6,17.2 L 18.9,14.1 L 20.1,14.6 L 21.4,14.6 L 22.7,14.7 L 24.0,15.0 L 25.3,15.0 L 26.5,10.0 L 27.8,13.8 L 29.1,8.3 L 30.4,8.7 L 31.6,16.5 L 32.9,16.9 L 34.2,13.9 L 35.5,13.6 L 36.7,12.3 L 38.0,12.9 L 39.3,13.0 L 40.6,13.2 L 41.9,6.0 L 43.1,12.8 L 44.4,6.5 L 45.7,7.6 L 47.0,14.4 L 48.2,16.0 L 49.5,11.5 L 50.8,11.6 L 52.1,10.3 L 53.3,11.1 L 54.6,11.9 L 55.9,11.9 L 57.2,3.9 L 58.4,8.9 L 59.7,3.0 L 61.0,3.7 L 61,19 L 1,19 Z" fill="#E8A400" opacity="0.14"/><path d="M 1.0,17.8 L 2.3,18.0 L 3.6,14.6 L 4.8,15.0 L 6.1,14.8 L 7.4,15.1 L 8.7,15.0 L 9.9,14.6 L 11.2,10.6 L 12.5,14.1 L 13.8,8.9 L 15.0,9.3 L 16.3,18.0 L 17.6,17.2 L 18.9,14.1 L 20.1,14.6 L 21.4,14.6 L 22.7,14.7 L 24.0,15.0 L 25.3,15.0 L 26.5,10.0 L 27.8,13.8 L 29.1,8.3 L 30.4,8.7 L 31.6,16.5 L 32.9,16.9 L 34.2,13.9 L 35.5,13.6 L 36.7,12.3 L 38.0,12.9 L 39.3,13.0 L 40.6,13.2 L 41.9,6.0 L 43.1,12.8 L 44.4,6.5 L 45.7,7.6 L 47.0,14.4 L 48.2,16.0 L 49.5,11.5 L 50.8,11.6 L 52.1,10.3 L 53.3,11.1 L 54.6,11.9 L 55.9,11.9 L 57.2,3.9 L 58.4,8.9 L 59.7,3.0 L 61.0,3.7" fill="none" stroke="#E8A400" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="kpi-value">793</div>
+        <div class="kpi-foot"><span class="muted">37,873 units sold</span></div>
+      </div>
+      <div class="kpi" style="--accent:#041F41">
+        <div class="kpi-top">
+          <span class="kpi-label">AVG DISCOUNT</span>
+          <span class="kpi-spark"><svg viewBox="0 0 62 20" class="spark" preserveAspectRatio="none"><path d="M 1.0,13.1 L 2.3,5.4 L 3.6,6.7 L 4.8,15.7 L 6.1,8.6 L 7.4,6.0 L 8.7,6.0 L 9.9,12.4 L 11.2,7.8 L 12.5,7.8 L 13.8,9.2 L 15.0,3.0 L 16.3,5.0 L 17.6,12.6 L 18.9,10.9 L 20.1,5.3 L 21.4,6.9 L 22.7,5.9 L 24.0,6.2 L 25.3,8.4 L 26.5,10.8 L 27.8,7.5 L 29.1,7.5 L 30.4,11.4 L 31.6,12.1 L 32.9,18.0 L 34.2,3.1 L 35.5,8.8 L 36.7,4.0 L 38.0,10.5 L 39.3,7.7 L 40.6,4.4 L 41.9,9.8 L 43.1,8.9 L 44.4,8.2 L 45.7,12.0 L 47.0,7.6 L 48.2,3.8 L 49.5,12.7 L 50.8,3.5 L 52.1,8.1 L 53.3,6.1 L 54.6,10.2 L 55.9,10.7 L 57.2,9.9 L 58.4,5.8 L 59.7,7.5 L 61.0,10.0 L 61,19 L 1,19 Z" fill="#041F41" opacity="0.14"/><path d="M 1.0,13.1 L 2.3,5.4 L 3.6,6.7 L 4.8,15.7 L 6.1,8.6 L 7.4,6.0 L 8.7,6.0 L 9.9,12.4 L 11.2,7.8 L 12.5,7.8 L 13.8,9.2 L 15.0,3.0 L 16.3,5.0 L 17.6,12.6 L 18.9,10.9 L 20.1,5.3 L 21.4,6.9 L 22.7,5.9 L 24.0,6.2 L 25.3,8.4 L 26.5,10.8 L 27.8,7.5 L 29.1,7.5 L 30.4,11.4 L 31.6,12.1 L 32.9,18.0 L 34.2,3.1 L 35.5,8.8 L 36.7,4.0 L 38.0,10.5 L 39.3,7.7 L 40.6,4.4 L 41.9,9.8 L 43.1,8.9 L 44.4,8.2 L 45.7,12.0 L 47.0,7.6 L 48.2,3.8 L 49.5,12.7 L 50.8,3.5 L 52.1,8.1 L 53.3,6.1 L 54.6,10.2 L 55.9,10.7 L 57.2,9.9 L 58.4,5.8 L 59.7,7.5 L 61.0,10.0" fill="none" stroke="#041F41" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="kpi-value">15.6%</div>
+        <div class="kpi-foot"><span class="pill warn">18.7%</span><span class="muted">of rows at a loss</span></div>
+      </div>
+  </section>
+
+  <section class="row row1">
+    <div class="card s8">
+      <div class="card-head">
+        <div><div class="eyebrow">Trend</div><h2>Revenue &amp; profit, year by year</h2></div>
+        <div class="legend">
+          <span><i style="background:var(--blue)"></i>Sales</span>
+          <span><i style="background:var(--yellow)"></i>Profit</span>
+        </div>
+      </div>
+      <div class="chart-wrap"><div style="height:100%; width:100%;">                            <div id="84432c05-316f-43a1-84d0-f69a5f42b23d" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("84432c05-316f-43a1-84d0-f69a5f42b23d")) {                    Plotly.newPlot(                        "84432c05-316f-43a1-84d0-f69a5f42b23d",                        [{"fill":"tozeroy","fillcolor":"rgba(0,113,206,0.12)","hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003eSales: $%{y:,.0f}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#0071CE","width":2},"name":"Sales","x":[2011,2012,2013,2014],"y":[484247.4981,470532.509,608473.83,733947.0232],"type":"scatter"},{"hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003eProfit: $%{y:,.0f}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#E8A400","width":2.5},"name":"Profit","x":[2011,2012,2013,2014],"y":[49543.9741,61618.6037,81726.9308,93507.5131],"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"legend":{"font":{"size":10},"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"right","x":1},"margin":{"l":50,"r":20,"t":10,"b":10},"xaxis":{"type":"category","showgrid":true,"gridcolor":"#E9EEF5"},"yaxis":{"rangemode":"tozero","showgrid":true,"gridcolor":"#E9EEF5","tickprefix":"$"},"hovermode":"x unified","autosize":true},                        {"responsive": true, "displayModeBar": true, "displaylogo": false}                    )                };            </script>        </div></div>
+    </div>
+    <div class="card s4">
+      <div class="card-head">
+        <div><div class="eyebrow">Mix</div><h2>Sales by category</h2></div>
+      </div>
+      <div class="cat-body">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Sales by category"><circle cx="100.0" cy="100.0" r="72" fill="none" stroke="#EDF2F8" stroke-width="22"/><circle cx="100.0" cy="100.0" r="72" fill="none" stroke="#0071CE" stroke-width="22" stroke-dasharray="164.66 287.72" stroke-dashoffset="-0.00" transform="rotate(-90 100.0 100.0)" stroke-linecap="butt"><title>Technology — $836.2K (36.4%)</title></circle><circle cx="100.0" cy="100.0" r="72" fill="none" stroke="#041F41" stroke-width="22" stroke-dasharray="146.12 306.27" stroke-dashoffset="-164.66" transform="rotate(-90 100.0 100.0)" stroke-linecap="butt"><title>Furniture — $742.0K (32.3%)</title></circle><circle cx="100.0" cy="100.0" r="72" fill="none" stroke="#FFC220" stroke-width="22" stroke-dasharray="141.60 310.79" stroke-dashoffset="-310.79" transform="rotate(-90 100.0 100.0)" stroke-linecap="butt"><title>Office Supplies — $719.0K (31.3%)</title></circle><text x="100.0" y="97.0" text-anchor="middle" class="donut-k">$2.30M</text><text x="100.0" y="113.0" text-anchor="middle" class="donut-s">TOTAL SALES</text></svg>
+        <div class="cat-legend"><div class="leg-row">
+          <span class="dot" style="background:#0071CE"></span>
+          <span class="leg-name">Technology</span>
+          <span class="leg-val">$836.2K</span>
+          <span class="leg-pct">36.4%</span>
+        </div><div class="leg-row">
+          <span class="dot" style="background:#041F41"></span>
+          <span class="leg-name">Furniture</span>
+          <span class="leg-val">$742.0K</span>
+          <span class="leg-pct">32.3%</span>
+        </div><div class="leg-row">
+          <span class="dot" style="background:#FFC220"></span>
+          <span class="leg-name">Office Supplies</span>
+          <span class="leg-val">$719.0K</span>
+          <span class="leg-pct">31.3%</span>
+        </div></div>
+      </div>
+      <div class="seg-strip"><div class="seg-bar"><span style="width:50.56%;background:#0071CE"></span><span style="width:30.74%;background:#FFC220"></span><span style="width:18.70%;background:#041F41"></span></div><div class="seg-legend"><span><i style="background:#0071CE"></i>Consumer 50.6%</span><span><i style="background:#FFC220"></i>Corporate 30.7%</span><span><i style="background:#041F41"></i>Home Office 18.7%</span></div></div>
+      <div class="kv-1"><span>Most profitable category</span><b>Technology · $145.5K</b></div>
+    </div>
+  </section>
+
+  <section class="row row2">
+    <div class="card s5">
+      <div class="card-head">
+        <div><div class="eyebrow">Portfolio</div><h2>Profit by sub-category</h2></div>
+        <div class="legend">
+          <span><i style="background:var(--blue)"></i>Profit</span>
+          <span><i style="background:var(--ink)"></i>Loss</span>
+        </div>
+      </div>
+      <div class="chart-wrap"><svg viewBox="0 0 620 188.0" preserveAspectRatio="none" role="img" aria-label="Profit by sub-category"><line x1="336.0" y1="4" x2="336.0" y2="184.0" stroke="#C9D5E4"/><text x="92" y="14.0" text-anchor="end" class="cat">Tables</text><rect x="262.1" y="5.0" width="73.9" height="9" rx="2" fill="#041F41"><title>Tables
+Sales $207.0K
+Profit −$17.7K</title></rect><text x="257.1" y="14.0" text-anchor="end" class="val-sm">−$17.7K</text><text x="92" y="28.5" text-anchor="end" class="cat">Bookcases</text><rect x="321.5" y="19.5" width="14.5" height="9" rx="2" fill="#041F41"><title>Bookcases
+Sales $114.9K
+Profit −$3.5K</title></rect><text x="316.5" y="28.5" text-anchor="end" class="val-sm">−$3.5K</text><text x="92" y="43.0" text-anchor="end" class="cat">Supplies</text><rect x="331.0" y="34.0" width="5.0" height="9" rx="2" fill="#041F41"><title>Supplies
+Sales $46.7K
+Profit −$1.2K</title></rect><text x="326.0" y="43.0" text-anchor="end" class="val-sm">−$1.2K</text><text x="92" y="57.5" text-anchor="end" class="cat">Fasteners</text><rect x="336.0" y="48.5" width="4.0" height="9" rx="2" fill="#0071CE"><title>Fasteners
+Sales $3.0K
+Profit $950</title></rect><text x="345.0" y="57.5" text-anchor="start" class="val-sm">$950</text><text x="92" y="78.0" text-anchor="end" class="cat">Appliances</text><rect x="336.0" y="69.0" width="75.7" height="9" rx="2" fill="#0071CE"><title>Appliances
+Sales $107.5K
+Profit $18.1K</title></rect><text x="416.7" y="78.0" text-anchor="start" class="val-sm">$18.1K</text><text x="92" y="92.5" text-anchor="end" class="cat">Storage</text><rect x="336.0" y="83.5" width="88.8" height="9" rx="2" fill="#0071CE"><title>Storage
+Sales $223.8K
+Profit $21.3K</title></rect><text x="429.8" y="92.5" text-anchor="start" class="val-sm">$21.3K</text><text x="92" y="107.0" text-anchor="end" class="cat">Chairs</text><rect x="336.0" y="98.0" width="110.9" height="9" rx="2" fill="#0071CE"><title>Chairs
+Sales $328.4K
+Profit $26.6K</title></rect><text x="451.9" y="107.0" text-anchor="start" class="val-sm">$26.6K</text><text x="92" y="121.5" text-anchor="end" class="cat">Binders</text><rect x="336.0" y="112.5" width="126.1" height="9" rx="2" fill="#0071CE"><title>Binders
+Sales $203.4K
+Profit $30.2K</title></rect><text x="467.1" y="121.5" text-anchor="start" class="val-sm">$30.2K</text><text x="92" y="136.0" text-anchor="end" class="cat">Paper</text><rect x="336.0" y="127.0" width="142.0" height="9" rx="2" fill="#0071CE"><title>Paper
+Sales $78.5K
+Profit $34.1K</title></rect><text x="483.0" y="136.0" text-anchor="start" class="val-sm">$34.1K</text><text x="92" y="150.5" text-anchor="end" class="cat">Accessories</text><rect x="336.0" y="141.5" width="174.9" height="9" rx="2" fill="#0071CE"><title>Accessories
+Sales $167.4K
+Profit $41.9K</title></rect><text x="515.9" y="150.5" text-anchor="start" class="val-sm">$41.9K</text><text x="92" y="165.0" text-anchor="end" class="cat">Phones</text><rect x="336.0" y="156.0" width="185.7" height="9" rx="2" fill="#0071CE"><title>Phones
+Sales $330.0K
+Profit $44.5K</title></rect><text x="526.7" y="165.0" text-anchor="start" class="val-sm">$44.5K</text><text x="92" y="179.5" text-anchor="end" class="cat">Copiers</text><rect x="336.0" y="170.5" width="232.0" height="9" rx="2" fill="#0071CE"><title>Copiers
+Sales $149.5K
+Profit $55.6K</title></rect><text x="573.0" y="179.5" text-anchor="start" class="val-sm">$55.6K</text><line x1="100" y1="63.0" x2="572" y2="63.0" stroke="#DCE5F0" stroke-dasharray="3 3"/></svg></div>
+    </div>
+    <div class="card s4">
+      <div class="card-head">
+        <div><div class="eyebrow">Geography</div><h2>Region performance</h2></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Sales</span></div>
+      </div>
+      <div class="rrow">
+          <div class="rrow-main">
+            <span class="rname">West</span>
+            <span class="rtrack"><span class="rfill" style="width:100.0%"></span></span>
+            <span class="rval">$725.5K</span>
+            <span class="rprofit pos">$108.4K</span>
+          </div>
+          <div class="rmeta">Margin 14.9% <span class="sep">·</span> avg discount 10.9%</div>
+        </div><div class="rrow">
+          <div class="rrow-main">
+            <span class="rname">East</span>
+            <span class="rtrack"><span class="rfill" style="width:93.6%"></span></span>
+            <span class="rval">$678.8K</span>
+            <span class="rprofit pos">$91.5K</span>
+          </div>
+          <div class="rmeta">Margin 13.5% <span class="sep">·</span> avg discount 14.5%</div>
+        </div><div class="rrow">
+          <div class="rrow-main">
+            <span class="rname">Central</span>
+            <span class="rtrack"><span class="rfill" style="width:69.1%"></span></span>
+            <span class="rval">$501.2K</span>
+            <span class="rprofit pos">$39.7K</span>
+          </div>
+          <div class="rmeta">Margin 7.9% <span class="sep">·</span> avg discount 24.0%</div>
+        </div><div class="rrow">
+          <div class="rrow-main">
+            <span class="rname">South</span>
+            <span class="rtrack"><span class="rfill" style="width:54.0%"></span></span>
+            <span class="rval">$391.7K</span>
+            <span class="rprofit pos">$46.7K</span>
+          </div>
+          <div class="rmeta">Margin 11.9% <span class="sep">·</span> avg discount 14.7%</div>
+        </div>
+      <p class="card-note">The five worst states erase <b>$78.4K</b> of profit; California and New York alone add <b>$150.4K</b>.</p>
+    </div>
+    <div class="card s3">
+      <div class="card-head">
+        <div><div class="eyebrow">Driver</div><h2>Margin by discount band</h2></div>
+      </div>
+      <div class="chart-wrap"><svg viewBox="0 0 356 188" preserveAspectRatio="none" role="img" aria-label="Profit margin by discount band"><line x1="30" y1="138.1" x2="348" y2="138.1" stroke="#E9EEF5"/><text x="24" y="141.1" text-anchor="end" class="ax">−80%</text><line x1="30" y1="98.4" x2="348" y2="98.4" stroke="#E9EEF5"/><text x="24" y="101.4" text-anchor="end" class="ax">−40%</text><line x1="30" y1="58.7" x2="348" y2="58.7" stroke="#E9EEF5"/><text x="24" y="61.7" text-anchor="end" class="ax">0%</text><line x1="30" y1="19.0" x2="348" y2="19.0" stroke="#E9EEF5"/><text x="24" y="22.0" text-anchor="end" class="ax">40%</text><line x1="30" y1="58.7" x2="348" y2="58.7" stroke="#A9B8CB"/><rect x="50.7" y="29.4" width="38.2" height="29.3" rx="3" fill="#0071CE"><title>No Discount
+Margin 29.5%
+Profit $321.0K
+4,798 rows</title></rect><text x="69.8" y="23.4" text-anchor="middle" class="val-sm" style="fill:#0071CE">30%</text><text x="69.8" y="165" text-anchor="middle" class="cat">0%</text><text x="69.8" y="179" text-anchor="middle" class="ax">$321.0K</text><rect x="130.2" y="46.8" width="38.2" height="11.8" rx="3" fill="#0071CE"><title>Low (≤20%)
+Margin 11.9%
+Profit $100.8K
+3,803 rows</title></rect><text x="149.2" y="40.8" text-anchor="middle" class="val-sm" style="fill:#0071CE">12%</text><text x="149.2" y="165" text-anchor="middle" class="cat">≤20%</text><text x="149.2" y="179" text-anchor="middle" class="ax">$100.8K</text><rect x="209.7" y="58.7" width="38.2" height="15.2" rx="3" fill="#041F41"><title>Medium (21–40%)
+Margin -15.3%
+Profit −$35.8K
+460 rows</title></rect><text x="228.8" y="86.9" text-anchor="middle" class="val-sm" style="fill:#041F41">−15%</text><text x="228.8" y="165" text-anchor="middle" class="cat">21–40%</text><text x="228.8" y="179" text-anchor="middle" class="ax">−$35.8K</text><rect x="289.2" y="58.7" width="38.2" height="76.8" rx="3" fill="#041F41"><title>High (&gt;40%)
+Margin -77.4%
+Profit −$99.6K
+933 rows</title></rect><text x="308.2" y="148.5" text-anchor="middle" class="val-sm" style="fill:#041F41">−77%</text><text x="308.2" y="165" text-anchor="middle" class="cat">>40%</text><text x="308.2" y="179" text-anchor="middle" class="ax">−$99.6K</text></svg></div>
+    </div>
+  </section>
+
+  <section class="row row3">
+    <div class="card s4">
+      <div class="card-head">
+        <div><div class="eyebrow">Objective 1 · Hypothesis 1</div><h2>Does profit differ by group?</h2></div>
+      </div>
+      <p class="stat-note">Welch's one-way ANOVA, α = 0.05. Only <b>Category</b> is significant — Technology earns the most per row (<b>$79</b> vs $9 for Furniture).</p>
+      <table>
+        <thead><tr><th>Factor</th><th class="num">F</th><th class="num">p</th><th>Decision</th></tr></thead>
+        <tbody><tr class="">
+          <td>Ship Mode</td>
+          <td class="num">0.14</td>
+          <td class="num">0.936</td>
+          <td><span class="tag no">Retain H0</span></td>
+        </tr><tr class="">
+          <td>Segment</td>
+          <td class="num">0.96</td>
+          <td class="num">0.382</td>
+          <td><span class="tag no">Retain H0</span></td>
+        </tr><tr class="">
+          <td>Region</td>
+          <td class="num">2.11</td>
+          <td class="num">0.097</td>
+          <td><span class="tag no">Retain H0</span></td>
+        </tr><tr class="sig">
+          <td>Category</td>
+          <td class="num">24.07</td>
+          <td class="num">&lt; 0.001</td>
+          <td><span class="tag yes">Reject H0</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="card s4">
+      <div class="card-head">
+        <div><div class="eyebrow">Objective 2 · Hypothesis 2</div><h2>Outlier concentration</h2></div>
+      </div>
+      <div class="stat-hero"><b>64.3%</b><span>of total sales comes from<br/>11.7% of transactions</span></div>
+      <p class="stat-note">Under the IQR (Tukey 1.5×) rule, a small set of unusual rows dominates the totals. Remove them and sales fall 64%.</p>
+      <div class="kv">
+        <span>Share of transactions</span><b>11.7%</b>
+        <span>Share of sales</span><b>64.3%</b>
+        <span>Share of profit</span><b>65.5%</b>
+        <span>χ² (outlier vs loss)</span><b>10.21 &nbsp;·&nbsp; p = 0.0014</b>
+      </div>
+    </div>
+    <div class="card s4">
+      <div class="card-head">
+        <div><div class="eyebrow">Objective 3 · Hypothesis 3</div><h2>Quantity vs. profit</h2></div>
+      </div>
+      <div class="stat-hero"><b>ρ = 0.234</b><span>Spearman rank correlation<br/>p &lt; 0.001 &nbsp;·&nbsp; H0 rejected</span></div>
+      <p class="stat-note">A <b>weak positive monotonic</b> association: bigger orders tend to earn more, but quantity explains very little of the variation.</p>
+      <div class="chart-wrap"><svg viewBox="0 0 480 112" preserveAspectRatio="none" role="img" aria-label="Median profit by quantity band"><line x1="6" y1="88" x2="474" y2="88" stroke="#C9D5E4"/><rect x="33.1" y="80.0" width="39.3" height="8.0" rx="2.5" fill="#0071CE"><title>Qty 1–2
+Median profit $4
+3,301 transactions</title></rect><text x="52.8" y="76.0" text-anchor="middle" class="val-sm">4</text><text x="52.8" y="105" text-anchor="middle" class="ax">1–2</text><rect x="126.7" y="72.2" width="39.3" height="15.8" rx="2.5" fill="#0071CE"><title>Qty 3–4
+Median profit $9
+3,600 transactions</title></rect><text x="146.4" y="68.2" text-anchor="middle" class="val-sm">9</text><text x="146.4" y="105" text-anchor="middle" class="ax">3–4</text><rect x="220.3" y="62.5" width="39.3" height="25.5" rx="2.5" fill="#0071CE"><title>Qty 5–6
+Median profit $14
+1,802 transactions</title></rect><text x="240.0" y="58.5" text-anchor="middle" class="val-sm">14</text><text x="240.0" y="105" text-anchor="middle" class="ax">5–6</text><rect x="313.9" y="49.3" width="39.3" height="38.7" rx="2.5" fill="#0071CE"><title>Qty 7–9
+Median profit $21
+1,121 transactions</title></rect><text x="333.6" y="45.3" text-anchor="middle" class="val-sm">21</text><text x="333.6" y="105" text-anchor="middle" class="ax">7–9</text><rect x="407.5" y="27.0" width="39.3" height="61.0" rx="2.5" fill="#0071CE"><title>Qty 10–14
+Median profit $34
+170 transactions</title></rect><text x="427.2" y="23.0" text-anchor="middle" class="val-sm">34</text><text x="427.2" y="105" text-anchor="middle" class="ax">10–14</text></svg></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Source: superstore_clean.csv — 9,994 rows × 33 columns &nbsp;·&nbsp; derived from Superstore.csv</span>
+    <span>Notebooks analysed: OBJ1, Objective_2, Objective_3, Superstore1–4 &nbsp;·&nbsp; generated 30 Nov 2026</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var W = 1600, H = 1000;
+  var stage = document.querySelector('.stage');
+  function fit(){
+    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  fit();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Python
+__pycache__/
+*.pyc
+
+# Root-level data copies (the app uses frontend/public/superstore_clean.csv)
+/Superstore.csv
+/superstore_clean.csv
