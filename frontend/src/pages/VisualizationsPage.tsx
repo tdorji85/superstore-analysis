@@ -74,13 +74,7 @@ const VisualizationsPage: React.FC<VisualizationsPageProps> = ({ data }) => {
       paper_bgcolor: "white",
       plot_bgcolor: "white",
       margin: { l: 60, r: 20, t: 50, b: 50 },
-      xaxis: {
-        showgrid: true,
-        gridcolor: "#E9EEF5",
-        showticklabels: true,
-        tickfont: { size: 11 },
-        tickmargin: 8,
-      },
+      xaxis: { title: { text: "Shipping Mode", font: { size: 11 } }, showgrid: true, gridcolor: "#E9EEF5", showticklabels: true, tickfont: { size: 10 }, tickmargin: 8 },
       yaxis: { title: { text: "Avg Profit ($)" }, rangemode: "tozero", showgrid: true, gridcolor: "#E9EEF5" },
     };
     const chartData = [
