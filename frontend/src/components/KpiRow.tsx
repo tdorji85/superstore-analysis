@@ -43,7 +43,6 @@ const KpiRow: React.FC<KpiRowProps> = ({ kpis, spark }) => {
       foot: (
         <>
           <span className="pill up">{fmtDelta(kpis.profit_yoy)}</span>
-          <span className="muted">vs 2013</span>
         </>
       ),
       accent: "#FFC220",
@@ -59,7 +58,6 @@ const KpiRow: React.FC<KpiRowProps> = ({ kpis, spark }) => {
             {marginPp < 0 ? "\u2212" : "\u25B2 "}
             {Math.abs(marginPp).toFixed(1)} pp
           </span>
-          <span className="muted">vs 2013</span>
         </>
       ),
       accent: "#041F41",
@@ -72,7 +70,6 @@ const KpiRow: React.FC<KpiRowProps> = ({ kpis, spark }) => {
       foot: (
         <>
           <span className="pill up">{fmtDelta(kpis.orders_yoy)}</span>
-          <span className="muted">vs 2013</span>
         </>
       ),
       accent: "#0071CE",
