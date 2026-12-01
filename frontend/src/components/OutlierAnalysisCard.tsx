@@ -61,7 +61,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
         template: "plotly_white",
         paper_bgcolor: "white",
         plot_bgcolor: "white",
-        legend: { x: 1, y: 1.02, xanchor: "right", orientation: "h", font: { size: 9 }, bordercolor: "#E9EEF5", borderwidth: 1 },
+        legend: { x: 0.5, y: -0.15, xanchor: "center", orientation: "h", font: { size: 9 }, bordercolor: "#E9EEF5", borderwidth: 1 },
         hoverlabel: { font: { size: 11 } },
       };
 
