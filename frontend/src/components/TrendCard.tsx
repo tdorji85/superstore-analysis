@@ -36,7 +36,7 @@ const TrendCard: React.FC<TrendCardProps> = ({ yearly }) => {
       <div className="card-head">
         <div>
           <div className="eyebrow">Trend</div>
-          <h2>Revenue &amp; profit, year by year</h2>
+          <h2>Sales and Profit Over the Years</h2>
         </div>
         <div className="legend">
           <span><i style={{ background: "var(--blue)" }}></i>Sales</span>
