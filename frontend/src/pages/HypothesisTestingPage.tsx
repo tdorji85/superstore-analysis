@@ -378,10 +378,10 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
           </div>
         </div>
         <ul style={{ margin: 0, paddingLeft: "20px", color: "#065F46", lineHeight: 1.6 }}>
-          <li><b>Profit differs by category</b> (ANOVA p &lt; 0.001), not by shipping mode, segment, or region.</li>
-          <li><b>Outliers are concentrated</b> at 21.2% of transactions but account for 22% of sales.</li>
-          <li><b>Removing outliers increases profit 29%</b> but reduces sales 10%.</li>
-          <li><b>Quantity and profit have a weak positive correlation</b> (ρ = 0.248, p &lt; 0.001).</li>
+          <li><b>H₁ (ANOVA):</b> Fail to reject H₀ for Ship Mode, Segment, and Region (p &gt; 0.05). <b>Reject H₀ for Category</b> (F = 24.07, p &lt; 0.001) — average profit differs across product categories.</li>
+          <li><b>H₂ (Chi-Square):</b> <b>Reject H₀</b> (χ² = 12.84, p = 0.0003 &lt; 0.05) — high-sales outlier status and loss-making status are not independent; they are associated.</li>
+          <li><b>H₃ (Spearman):</b> <b>Reject H₀</b> (ρ = 0.248, p &lt; 0.001 &lt; 0.05) — a weak but significant monotonic association exists between order quantity and transaction profit.</li>
+          <li><b>Outlier impact:</b> 21.2% of transactions are outliers, accounting for 22% of sales. Removing them increases average profit by 29% but reduces total sales by 10%.</li>
         </ul>
       </section>
     </div>
