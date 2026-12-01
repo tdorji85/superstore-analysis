@@ -36,20 +36,20 @@ function App() {
 
   const isDashboard = activePage === "Dashboard";
 
-  // Scale the fixed 1600×780 stage to fit the viewport (only for Dashboard).
+  // Scale the fixed 1600×780 stage to fit the viewport.
   // The scale lives in a CSS custom property (--stage-scale) consumed by the
-  // .stage rule, NOT in the inline `transform`. React reuses this top-level
-  // node when switching Dashboard <-> other pages, so an inline transform
-  // would leak onto the static .app-shell and fling it off-screen.
+  // .stage rule (Dashboard) and the .app-header-track rule (other pages),
+  // NOT in the inline `transform`. React reuses this top-level node when
+  // switching Dashboard <-> other pages, so an inline transform would leak
+  // onto the static .app-shell and fling it off-screen.
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     if (!isDashboard || loading) {
-      // Non-dashboard page: clear any dashboard centering/scale state on the
-      // reused node so it flows normally in document order.
-      el.style.removeProperty("--stage-scale");
+      // Non-dashboard page: keep --stage-scale so the header track renders
+      // at the same visual size as the dashboard header; clear any
+      // dashboard centering transform on the reused node.
       el.style.transform = "";
-      return;
     }
     const fit = () => {
       const s = Math.min(window.innerWidth / 1600, window.innerHeight / 780);
@@ -155,7 +155,9 @@ function App() {
   return (
     <>
       <div className="app-shell" ref={stageRef}>
-        <Header kpis={data.kpis} activePage={activePage} />
+        <div className="app-header-track">
+          <Header kpis={data.kpis} activePage={activePage} />
+        </div>
         <main className="page-main">
           {renderPageContent()}
         </main>

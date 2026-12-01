@@ -20,9 +20,6 @@ const Header: React.FC<HeaderProps> = ({ kpis, activePage }) => {
 
       <div className="header-center">
         <h1>Superstore Performance</h1>
-        <div className="sub">
-          Sales, profit & profitability diagnostics &nbsp;·&nbsp; Jan 2011 – Dec 2014
-        </div>
       </div>
 
       <div className="header-right">

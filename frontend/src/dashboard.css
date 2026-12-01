@@ -44,6 +44,22 @@ body{
   flex-direction:column;
   background:#fff;
 }
+/* The header on non-dashboard pages sits in a track that mirrors the
+   dashboard stage geometry: a 1600px-wide box scaled by --stage-scale,
+   with the track's layout height matching the scaled visual height so
+   the header looks exactly the same size on every page. */
+.app-header-track{
+  position:relative;
+  flex:none;
+  height:calc(46px * var(--stage-scale,1));
+  overflow:hidden;
+}
+.app-header-track > header{
+  width:1600px;
+  margin:0 auto;
+  transform:scale(var(--stage-scale,1));
+  transform-origin:top center;
+}
 .page-main{
   flex:1;
   padding:24px 32px;
