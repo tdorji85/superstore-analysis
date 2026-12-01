@@ -75,7 +75,7 @@ header{display:flex;align-items:center;gap:20px;
 /* The menu button is rendered at the App level (outside the transformed
    .stage) and pinned to a constant top-left viewport position on every page.
    z-index above the drawer (100) so the open-state X stays clickable. */
-.menu-btn{position:fixed;top:14px;left:5px;z-index:110}
+.menu-btn{position:fixed;top:16px;left:7px;z-index:110}
 .burger:hover{background:var(--surface-2)}
 .burger span{display:block;width:18px;height:2px;background:var(--ink);border-radius:1px;transition:transform .25s ease,opacity .25s ease}
 .burger.open span:nth-child(1){transform:translateY(5px) rotate(45deg)}
