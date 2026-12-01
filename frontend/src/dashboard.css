@@ -282,6 +282,24 @@ footer{flex:none;margin-top:auto;display:flex;justify-content:space-between;gap:
 
 @media print{html,body{overflow:visible}.stage{transform:none;position:static;margin:0 auto}}
 
+/* ---------- Visualizations page - +4px font sizes ---------- */
+.pages-viz .section-title { font-size: 19px; }
+.pages-viz .section-sub { font-size: 15px; }
+
+/* ---------- Hypothesis Testing page - +4px font sizes ---------- */
+.pages-hypo .eyebrow { font-size: 12.5px; }
+.pages-hypo .card h2 { font-size: 17px; }
+.pages-hypo .stat-hero b { font-size: 30px; }
+.pages-hypo .stat-hero span { font-size: 12px; }
+.pages-hypo .stat-note { font-size: 14.5px; }
+.pages-hypo .kv { font-size: 14.5px; }
+.pages-hypo table { font-size: 14.5px; }
+.pages-hypo th { font-size: 12.5px; }
+.pages-hypo td { font-size: 15px; }
+.pages-hypo h3 { font-size: 15px; }
+.pages-hypo .tag { font-size: 13px; }
+.pages-hypo { font-size: 17px; }
+
 /* ---------- Data Analysis page: +2px font sizes (over base) ---------- */
 .da-page .section-title { font-size: 17px; }
 .da-page .section-sub { font-size: 13px; }

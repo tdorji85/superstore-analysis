@@ -91,14 +91,14 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
 
     const layout1 = {
       barmode: "stack" as const,
-      margin: { l: 50, r: 20, t: 50, b: 100 },
-      title: { text: "Loss Rate by Transaction Group", font: { size: 13 } },
+      margin: { l: 60, r: 20, t: 60, b: 120 },
+      title: { text: "Loss Rate by Transaction Group", font: { size: 17 } },
       yaxis: { range: [0, 105], title: { text: "Share of Transactions Within Group (%)" } },
       xaxis: { title: { text: "Group" } },
       template: "plotly_white",
       paper_bgcolor: "white",
       plot_bgcolor: "white",
-      legend: { x: 1, y: -0.28, xanchor: "right", bordercolor: "#E9EEF5", borderwidth: 1, orientation: "h" },
+      legend: { x: 1, y: -0.32, xanchor: "right", bordercolor: "#E9EEF5", borderwidth: 1, orientation: "h" },
     };
 
     // Chart 2: Observed vs Expected Losses (grouped bar)
@@ -132,8 +132,8 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
 
     const layout2 = {
       barmode: "group" as const,
-      margin: { l: 50, r: 20, t: 50, b: 60 },
-      title: { text: `Observed vs. Expected Losses (χ² = ${outlier.chi2.toFixed(2)}, p = ${outlier.chi2_p.toFixed(4)})`, font: { size: 13 } },
+      margin: { l: 60, r: 20, t: 60, b: 70 },
+      title: { text: `Observed vs. Expected Losses (χ² = ${outlier.chi2.toFixed(2)}, p = ${outlier.chi2_p.toFixed(4)})`, font: { size: 17 } },
       yaxis: { range: [0, 1950], title: { text: "Number of Loss-Making Transactions" } },
       xaxis: { title: { text: "Group" } },
       template: "plotly_white",
@@ -169,8 +169,8 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
     ];
 
     const layout3 = {
-      margin: { l: 60, r: 20, t: 50, b: 50 },
-      title: { text: "Average Profit Rank by Quantity Group", font: { size: 13 } },
+      margin: { l: 70, r: 20, t: 60, b: 50 },
+      title: { text: "Average Profit Rank by Quantity Group", font: { size: 17 } },
       yaxis: { title: { text: "Mean profit rank" }, showgrid: true, gridcolor: "#E9EEF5", range: [1380, 2300] },
       xaxis: { title: { text: "Quantity Group" }, showgrid: true, gridcolor: "#E9EEF5" },
       template: "plotly_white",
@@ -215,7 +215,7 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
   }, [outlier]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px", padding: "16px 0" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", padding: "16px 0" }} className="pages-hypo">
       {/* Objective 1 - Hypothesis 1: ANOVA */}
       <section className="card da-c8">
         <div className="card-head">
@@ -283,7 +283,7 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
         </div>
 
         {/* Outlier Contribution Table */}
-        <h3 style={{ fontSize: "11px", fontWeight: 600, margin: "16px 0 8px", color: "#3C4F66" }}>Contribution to totals</h3>
+        <h3 style={{ fontSize: "15px", fontWeight: 600, margin: "16px 0 8px", color: "#3C4F66" }}>Contribution to totals</h3>
         <table style={{ width: "100%", marginBottom: "16px" }}>
           <thead>
             <tr>
@@ -306,7 +306,7 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
         </table>
 
         {/* Comparison table: with vs without outliers */}
-        <h3 style={{ fontSize: "11px", fontWeight: 600, margin: "16px 0 8px", color: "#3C4F66" }}>With vs. Without Outliers</h3>
+        <h3 style={{ fontSize: "15px", fontWeight: 600, margin: "16px 0 8px", color: "#3C4F66" }}>With vs. Without Outliers</h3>
         <table style={{ width: "100%", marginBottom: "16px" }}>
           <thead>
             <tr>
@@ -329,9 +329,9 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
         </table>
 
         {/* χ² Charts: Loss Rate + Observed vs Expected */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-          <div ref={lossRateChartRef} style={{ height: 350, width: "100%" }} />
-          <div ref={observedExpectedChartRef} style={{ height: 350, width: "100%" }} />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+          <div ref={lossRateChartRef} style={{ height: 370, width: "100%" }} />
+          <div ref={observedExpectedChartRef} style={{ height: 370, width: "100%" }} />
         </div>
       </section>
 
@@ -356,17 +356,17 @@ const HypothesisTestingPage: React.FC<HypothesisTestingPageProps> = memo(({ data
 
         {/* Correlation Interpretation */}
         <div style={{ marginTop: "12px", padding: "12px", background: "#F8FAFC", borderRadius: "10px" }}>
-          <div style={{ fontSize: "11px", color: "#6E8097", marginBottom: "8px" }}>
+          <div style={{ fontSize: "15px", color: "#6E8097", marginBottom: "8px" }}>
             <b>Interpretation:</b> ρ = {correlation.rho} indicates {correlation.interpretation === "Weak positive association" ? "a weak positive monotonic relationship" : correlation.interpretation}.
           </div>
-          <div style={{ fontSize: "11px", color: "#5A6B81" }}>
+          <div style={{ fontSize: "15px", color: "#5A6B81" }}>
             The null hypothesis (no monotonic association) is rejected at α = 0.05.
             This suggests quantity has some relationship with profit, but the effect is small.
           </div>
         </div>
 
         {/* Average Profit Rank by Quantity Group */}
-        <div ref={profitRankChartRef} style={{ height: 350, width: "100%", marginTop: "16px" }} />
+        <div ref={profitRankChartRef} style={{ height: 370, width: "100%", marginTop: "16px" }} />
       </section>
 
       {/* Summary of Conclusions */}

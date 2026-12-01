@@ -74,7 +74,7 @@ const VisualizationsPage: React.FC<VisualizationsPageProps> = ({ data }) => {
       paper_bgcolor: "white",
       plot_bgcolor: "white",
       margin: { l: 60, r: 20, t: 50, b: 50 },
-      xaxis: { title: { text: "Shipping Mode", font: { size: 11 } }, showgrid: true, gridcolor: "#E9EEF5", showticklabels: true, tickfont: { size: 10 }, tickmargin: 8 },
+      xaxis: { title: { text: "Shipping Mode", font: { size: 15 } }, showgrid: true, gridcolor: "#E9EEF5", showticklabels: true, tickfont: { size: 14 }, tickmargin: 8 },
       yaxis: { title: { text: "Avg Profit ($)" }, rangemode: "tozero", showgrid: true, gridcolor: "#E9EEF5" },
     };
     const chartData = [
@@ -347,45 +347,45 @@ const VisualizationsPage: React.FC<VisualizationsPageProps> = ({ data }) => {
   };
 
   return (
-    <div className="da-page">
+    <div className="da-page pages-viz">
       {/* OBJ1 — Profit by Factors */}
       <div className="section-title">Objective 1</div>
       <div className="section-sub">
         Average profit by Ship Mode, Segment, Region, Category, Sub-Category, and discount level.
       </div>
 
-      <div style={{ display: "grid", gap: "24px", marginBottom: 24 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))", gap: 24 }}>
+      <div style={{ display: "grid", gap: "28px", marginBottom: 28 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 28 }}>
           <div className="card">
             <div className="chart-wrap">
-              <div ref={shipModeRef} style={{ height: 320, width: "100%" }} />
+              <div ref={shipModeRef} style={{ height: 340, width: "100%" }} />
             </div>
           </div>
           <div className="card">
             <div className="chart-wrap">
-              <div ref={segmentRef} style={{ height: 320, width: "100%" }} />
+              <div ref={segmentRef} style={{ height: 340, width: "100%" }} />
             </div>
           </div>
           <div className="card">
             <div className="chart-wrap">
-              <div ref={regionRef} style={{ height: 320, width: "100%" }} />
+              <div ref={regionRef} style={{ height: 340, width: "100%" }} />
             </div>
           </div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))", gap: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 28 }}>
           <div className="card">
             <div className="chart-wrap">
-              <div ref={categoryRef} style={{ height: 320, width: "100%" }} />
+              <div ref={categoryRef} style={{ height: 340, width: "100%" }} />
             </div>
           </div>
           <div className="card">
             <div className="chart-wrap">
-              <div ref={discountPointRef} style={{ height: 320, width: "100%" }} />
+              <div ref={discountPointRef} style={{ height: 340, width: "100%" }} />
             </div>
           </div>
           <div className="card">
             <div className="chart-wrap">
-              <div ref={subcategoryRef} style={{ height: 320, width: "100%" }} />
+              <div ref={subcategoryRef} style={{ height: 340, width: "100%" }} />
             </div>
           </div>
         </div>
@@ -397,15 +397,15 @@ const VisualizationsPage: React.FC<VisualizationsPageProps> = ({ data }) => {
         How outlier transactions affect key metrics.
       </div>
 
-      <div style={{ display: "grid", gap: "24px", marginBottom: 24 }}>
+      <div style={{ display: "grid", gap: "28px", marginBottom: 28 }}>
         <div className="card">
           <div className="chart-wrap">
-            <div ref={outlierImpactRef} style={{ height: 320, width: "100%" }} />
+            <div ref={outlierImpactRef} style={{ height: 340, width: "100%" }} />
           </div>
         </div>
         <div className="card">
           <div className="chart-wrap">
-            <div ref={outlierDivergingRef} style={{ height: 320, width: "100%" }} />
+            <div ref={outlierDivergingRef} style={{ height: 340, width: "100%" }} />
           </div>
         </div>
       </div>
@@ -416,10 +416,10 @@ const VisualizationsPage: React.FC<VisualizationsPageProps> = ({ data }) => {
         Median profit by quantity band.
       </div>
 
-      <div style={{ display: "grid", gap: "24px", marginBottom: 24 }}>
+      <div style={{ display: "grid", gap: "28px", marginBottom: 28 }}>
         <div className="card">
           <div className="chart-wrap">
-            <div ref={qtyMedianRef} style={{ height: 320, width: "100%" }} />
+            <div ref={qtyMedianRef} style={{ height: 340, width: "100%" }} />
           </div>
         </div>
       </div>
