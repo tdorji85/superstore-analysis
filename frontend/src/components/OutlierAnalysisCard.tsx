@@ -53,14 +53,14 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
 
       const layout = {
         barmode: "stack" as const,
-        margin: { l: 45, r: 15, t: 40, b: 50 },
-        title: { text: "Loss Rate by Transaction Group", font: { size: 12, family: "sans-serif" }, pad: 12 },
+        margin: { l: 45, r: 15, t: 80, b: 50 },
+        title: { text: "Loss Rate by Transaction Group", font: { size: 12, family: "sans-serif" }, pad: 12, x: 0.5, xanchor: "center" },
         yaxis: { range: [0, 105], tickfont: { size: 10 }, title: { text: "Share of Transactions Within Group (%)", font: { size: 10 } } },
         xaxis: { tickfont: { size: 10 }, showgrid: false, automargin: true },
         template: "plotly_white",
         paper_bgcolor: "white",
         plot_bgcolor: "white",
-        legend: { x: 0.5, y: 1.12, xanchor: "center", yanchor: "bottom", orientation: "h", font: { size: 10 }, bordercolor: "#E9EEF5", borderwidth: 1 },
+        legend: { x: 0.5, y: -0.08, xanchor: "center", yanchor: "top", orientation: "h", font: { size: 10 }, bordercolor: "#E9EEF5", borderwidth: 1 },
       };
 
       P.newPlot(el, data, layout, PLOTLY_CONFIG);
