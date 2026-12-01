@@ -19,7 +19,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
     if (!el) return;
 
     const draw = (P: PlotlyGlobal) => {
-      const groups = ["High-Sales Outlier (n = 1,167)", "Other Transaction (n = 8,827)"];
+      const groups = ["Outlier (n=1,167)", "Other (n=8,827)"];
       const lossRates = [22.19, 18.26];
       const noLossRates = [77.81, 81.74];
       const lossCounts = [259, 1612];
@@ -30,39 +30,37 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
           type: "bar",
           x: groups,
           y: lossRates,
-          width: [0.52],
+          width: [0.5],
           marker: { color: "#DC2626" },
-          name: "Loss (Profit < 0)",
-          text: lossCounts.map((c, i) => `${lossRates[i].toFixed(2)}%\n(${c.toLocaleString()})`),
+          name: "Loss",
+          text: lossCounts.map((c, i) => `${lossRates[i].toFixed(1)}% (${c})`),
           textposition: "inside",
-          textfont: { color: "white", size: 9.5, family: "sans-serif" },
+          textfont: { color: "white", size: 9, family: "sans-serif" },
           insidetextanchor: "middle",
         },
         {
           type: "bar",
           x: groups,
           y: noLossRates,
-          width: [0.52],
+          width: [0.5],
           marker: { color: "#2563EB", opacity: 0.85 },
-          name: "No Loss (Profit >= 0)",
-          text: noLossCounts.map((c, i) => `${noLossRates[i].toFixed(2)}%\n(${c.toLocaleString()})`),
+          name: "No Loss",
+          text: noLossCounts.map((c, i) => `${noLossRates[i].toFixed(1)}% (${c})`),
           textposition: "inside",
-          textfont: { color: "white", size: 9.5, family: "sans-serif" },
+          textfont: { color: "white", size: 9, family: "sans-serif" },
           insidetextanchor: "middle",
         },
       ];
 
       const layout = {
         barmode: "stack" as const,
-        margin: { l: 45, r: 15, t: 45, b: 80 },
-        title: { text: "Loss Rate by Transaction Group", font: { size: 11.5, family: "sans-serif" }, pad: 4 },
-        yaxis: { range: [0, 105], title: { text: "Share of Transactions Within Group (%)", font: { size: 9 } }, tickfont: { size: 9 } },
-        xaxis: { showticklabels: true, tickfont: { size: 9 }, tickmargin: 8 },
+        margin: { l: 35, r: 10, t: 10, b: 30 },
+        yaxis: { range: [0, 105], tickfont: { size: 8 }, title: { text: "%", font: { size: 8 } } },
+        xaxis: { tickfont: { size: 8 }, showgrid: false },
         template: "plotly_white",
         paper_bgcolor: "white",
         plot_bgcolor: "white",
-        legend: { x: 0.5, y: 0.03, xanchor: "center", orientation: "h", font: { size: 9 }, bordercolor: "#E9EEF5", borderwidth: 1 },
-        hoverlabel: { font: { size: 11 } },
+        legend: { x: 0.5, y: 1.0, xanchor: "center", yanchor: "top", orientation: "h", font: { size: 8 }, bordercolor: "#E9EEF5", borderwidth: 1 },
       };
 
       P.newPlot(el, data, layout, PLOTLY_CONFIG);
