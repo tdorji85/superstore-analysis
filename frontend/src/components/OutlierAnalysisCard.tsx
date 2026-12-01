@@ -53,22 +53,22 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
 
       const layout = {
         barmode: "stack" as const,
-        margin: { l: 60, r: 20, t: 60, b: 100 },
+        margin: { l: 50, r: 15, t: 45, b: 75 },
         title: { 
           text: "Loss Rate by Transaction Group", 
-          font: { size: 16, family: "sans-serif" }, 
-          y: 0.95,
+          font: { size: 12, family: "sans-serif" }, 
+          y: 0.96,
           x: 0.5, 
           xanchor: "center" 
         },
         yaxis: { 
           range: [0, 100], 
-          tickfont: { size: 11 }, 
-          title: { text: "Share of Transactions Within Group (%)", font: { size: 12 } },
+          tickfont: { size: 10 }, 
+          title: { text: "Share of Transactions Within Group (%)", font: { size: 10 } },
           gridcolor: "#f0f0f0"
         },
         xaxis: { 
-          tickfont: { size: 11 }, 
+          tickfont: { size: 10 }, 
           showgrid: false, 
           automargin: true 
         },
@@ -77,11 +77,11 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
         plot_bgcolor: "white",
         legend: { 
           x: 0.5, 
-          y: -0.2, 
+          y: -0.25, 
           xanchor: "center", 
           yanchor: "top", 
           orientation: "h", 
-          font: { size: 11 },
+          font: { size: 10 },
           bgcolor: "rgba(255,255,255,0.8)",
           bordercolor: "#E9EEF5", 
           borderwidth: 1 
@@ -131,7 +131,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
       </div>
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <div ref={chartRef} style={{ width: "100%", height: "100%", minHeight: "380px" }} />
+        <div ref={chartRef} style={{ width: "100%", height: "100%", minHeight: "340px" }} />
       </div>
     </div>
   );
