@@ -208,6 +208,15 @@ export interface QuantityBin {
   profit: number[];
 }
 
+// Loss analysis data by Ship Mode for dynamic filtering
+export interface LossAnalysisResult {
+  groups: string[];
+  lossRates: number[];
+  noLossRates: number[];
+  lossCounts: number[];
+  noLossCounts: number[];
+}
+
 export interface AnalyticsResult {
   anova: ANOVA[];
   outlier: OutlierResult;
@@ -226,6 +235,7 @@ export interface AnalyticsResult {
   profitBySubcategory: ProfitBySubcategoryResult;
   discountBins: DiscountBin[];
   quantityBins: QuantityBin[];
+  lossAnalysis: LossAnalysisResult;
 }
 
 export interface MetaResult {
@@ -835,6 +845,53 @@ export function useDashboardData() {
       profit: qtyBinsMap[bin] || [],
     }));
 
+    // ---------- Loss Analysis by Ship Mode ----------
+    const shipModeAgg = t.groupby("Ship Mode").rollup({
+      total: aq.op.count(),
+    });
+    const shipModeRows = shipModeAgg.objects() as Array<ObjMap & { "Ship Mode": unknown; total: unknown }>;
+    
+    // Get loss counts by ship mode
+    const lossByShipModeAgg = t.filter(aq.escape((d: Record<string, unknown>) => Number(d.Profit) < 0))
+      .groupby("Ship Mode")
+      .rollup({ lossCount: aq.op.count() });
+    const lossByShipModeRows = lossByShipModeAgg.objects() as Array<ObjMap & { "Ship Mode": unknown; lossCount: unknown }>;
+    
+    const shipModeLabels = ["Standard", "Second", "First", "Same Day"];
+    const shipModeOrder = ["Standard Class", "Second Class", "First Class", "Same Day"];
+
+    const shipModeData: LossAnalysisResult = {
+      groups: shipModeLabels,
+      lossRates: shipModeOrder.map((label) => {
+        const row = shipModeRows.find(r => String(r["Ship Mode"]) === label);
+        if (!row) return 0;
+        const total = Number(row.total);
+        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
+        const losses = lossRow ? Number(lossRow.lossCount) : 0;
+        return total > 0 ? (losses / total) * 100 : 0;
+      }),
+      noLossRates: shipModeOrder.map((label) => {
+        const row = shipModeRows.find(r => String(r["Ship Mode"]) === label);
+        if (!row) return 0;
+        const total = Number(row.total);
+        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
+        const losses = lossRow ? Number(lossRow.lossCount) : 0;
+        return total > 0 ? ((total - losses) / total) * 100 : 100;
+      }),
+      lossCounts: shipModeOrder.map((label) => {
+        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
+        return lossRow ? Number(lossRow.lossCount) : 0;
+      }),
+      noLossCounts: shipModeOrder.map((label) => {
+        const row = shipModeRows.find(r => String(r["Ship Mode"]) === label);
+        const lossRow = lossByShipModeRows.find(r => String(r["Ship Mode"]) === label);
+        if (!row) return 0;
+        const total = Number(row.total);
+        const losses = lossRow ? Number(lossRow.lossCount) : 0;
+        return total - losses;
+      }),
+    };
+
     const analytics: AnalyticsResult = {
       anova,
       outlier: { 
@@ -865,6 +922,7 @@ export function useDashboardData() {
       profitBySubcategory,
       discountBins,
       quantityBins,
+      lossAnalysis: shipModeData,
     };
 
     const now = new Date();

@@ -160,6 +160,7 @@ export interface Analytics {
   profitBySubcategory: ProfitBySubcategoryResult;
   discountBins: DiscountBin[];
   quantityBins: QuantityBin[];
+  lossAnalysis: LossAnalysisData;
 }
 
 // Visualization-specific types (copied from useDashboardData.ts)
@@ -190,6 +191,15 @@ export interface DiscountBin {
 export interface QuantityBin {
   bin: string;
   profit: number[];
+}
+
+// Loss analysis data by Ship Mode for dynamic filtering
+export interface LossAnalysisData {
+  groups: string[];
+  lossRates: number[];
+  noLossRates: number[];
+  lossCounts: number[];
+  noLossCounts: number[];
 }
 
 export interface DescribeStat {

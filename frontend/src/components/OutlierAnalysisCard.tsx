@@ -1,7 +1,9 @@
 import { memo, useEffect, useRef } from "react";
+import type { LossAnalysisData } from "../types";
 
 interface OutlierAnalysisCardProps {
   className?: string;
+  lossData?: LossAnalysisData;
 }
 
 type PlotlyGlobal = {
@@ -11,7 +13,7 @@ type PlotlyGlobal = {
 
 const PLOTLY_CONFIG = { responsive: true, displayModeBar: false, displaylogo: false };
 
-const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ className = "" }) => {
+const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ className = "", lossData }) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -19,11 +21,12 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
     if (!el) return;
 
     const draw = (P: PlotlyGlobal) => {
-      const groups = ["Outlier (n=1,167)", "Other (n=8,827)"];
-      const lossRates = [22.19, 18.26];
-      const noLossRates = [77.81, 81.74];
-      const lossCounts = [259, 1612];
-      const noLossCounts = [908, 7215];
+      // Use dynamic data if provided, otherwise use defaults
+      const groups = lossData?.groups ?? ["Outlier (n=1,167)", "Other (n=8,827)"];
+      const lossRates = lossData?.lossRates ?? [22.19, 18.26];
+      const noLossRates = lossData?.noLossRates ?? [77.81, 81.74];
+      const lossCounts = lossData?.lossCounts ?? [259, 1612];
+      const noLossCounts = lossData?.noLossCounts ?? [908, 7215];
 
       const data = [
         {
@@ -89,7 +92,7 @@ const OutlierAnalysisCard: React.FC<OutlierAnalysisCardProps> = memo(({ classNam
       const P = (window as unknown as { Plotly?: PlotlyGlobal }).Plotly;
       if (P) P.purge(el);
     };
-  }, []);
+  }, [lossData]);
 
   const chi2 = 12.84;
   const pVal = 0.0003;
