@@ -7,7 +7,7 @@ import KpiRow from "./components/KpiRow";
 import TrendCard from "./components/TrendCard";
 import CategoryCard from "./components/CategoryCard";
 import SubCategoryCard from "./components/SubCategoryCard";
-import DiscountBandCard from "./components/DiscountBandCard";
+import ProfitRankCard from "./components/ProfitRankCard";
 import OutlierAnalysisCard from "./components/OutlierAnalysisCard";
 import Footer from "./components/Footer";
 import DataAnalysisPage from "./pages/DataAnalysisPage";
@@ -113,11 +113,15 @@ function App() {
               <TrendCard yearly={data.yearly} />
               <CategoryCard category={data.category} />
             </section>
-            {/* Row 2: Portfolio, Outlier Analysis & Discount */}
+            {/* Row 2: Portfolio, Outlier Analysis & Profit Rank */}
             <section className="row row2">
               <SubCategoryCard subcat={data.subcategory} />
               <OutlierAnalysisCard />
-              <DiscountBandCard band={data.discount_band} />
+              <ProfitRankCard 
+                labels={data.analytics.profitRank.labels}
+                meanRanks={data.analytics.profitRank.meanRanks}
+                overallAvgRank={data.analytics.profitRank.overallAvgRank}
+              />
             </section>
             <Footer />
           </>

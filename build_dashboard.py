@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import plotly.io as pio
 
 BASE = Path(__file__).resolve().parent
-SRC = BASE / "superstore_clean.csv"
+SRC = BASE / "frontend" / "public" / "superstore_clean.csv"
 OUT = BASE / "dashboard.html"
 
 # ----------------------------------------------------------------------------
@@ -151,6 +151,11 @@ qlabels = ["1\u20132", "3\u20134", "5\u20136", "7\u20139", "10\u201314"]
 qband = df.groupby(pd.cut(df["Quantity"], qbins, labels=qlabels), observed=True)["Profit"].agg(
     ["size", "median", "mean"]
 )
+
+# Profit Rank by Quantity Group (for new chart)
+df["Profit Rank"] = df["Profit"].rank()
+rank_by_qband = df.groupby(pd.cut(df["Quantity"], qbins, labels=qlabels), observed=True)["Profit Rank"].mean()
+overall_rank = df["Profit Rank"].mean()
 
 # Objective 2 outlier facts (IQR 1.5 rule)
 q1, q3 = df["Sales"].quantile([0.25, 0.75])
@@ -314,6 +319,53 @@ def margin_band_svg(band_df):
         parts.append(f'<text x="{cx:.1f}" y="{H-23}" text-anchor="middle" class="cat">{short[name]}</text>')
         parts.append(f'<text x="{cx:.1f}" y="{H-9}" text-anchor="middle" class="ax">{money(row["Profit"])}</text>')
     return f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Profit margin by discount band">' + "".join(parts) + "</svg>"
+
+
+def profit_rank_by_qty_svg(qband_df, overall_rank):
+    """Generate SVG for Average Profit Rank by Quantity Group chart."""
+    W, H = 356, 188
+    ml, mr, mt, mb = 30, 8, 14, 40
+    pw, ph = W - ml - mr, H - mt - mb
+    
+    # Scale: ranks 1400-2200 map to Y positions 161-23
+    ranks = qband_df["mean"].tolist()
+    labels = [str(idx) for idx in qband_df.index]
+    
+    # Y position: higher rank = lower Y (inverted)
+    # 1400 -> 161, 2200 -> 23
+    Y = lambda r: 161 - (r - 1400) * (138 / 800)
+    
+    x_positions = [50 + i * 74 for i in range(len(labels))]
+    
+    parts = []
+    # Grid lines
+    for rank_val in [1400, 1600, 1800, 2000, 2200]:
+        y = Y(rank_val)
+        parts.append(f'<line x1="{ml}" y1="{y:.1f}" x2="{W-mr}" y2="{y:.1f}" stroke="{GRID}"/>')
+        parts.append(f'<text x="{ml-6}" y="{y+3:.1f}" text-anchor="end" class="ax">{rank_val}</text>')
+    
+    # Overall average dashed line
+    avg_y = Y(overall_rank)
+    parts.append(f'<line x1="{ml}" y1="{avg_y:.1f}" x2="{W-mr}" y2="{avg_y:.1f}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.7"/>')
+    
+    # Blue line connecting points
+    points_str = " ".join(f"{x_positions[i]},{Y(r):.1f}" for i, r in enumerate(ranks))
+    parts.append(f'<polyline points="{points_str}" fill="none" stroke="{BLUE}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    
+    # Circles for markers
+    for i, (x, r) in enumerate(zip(x_positions, ranks)):
+        y = Y(r)
+        parts.append(f'<circle cx="{x}" cy="{y:.1f}" r="4" fill="{BLUE}"/>')
+    
+    # X-axis labels
+    for i, label in enumerate(labels):
+        x = x_positions[i]
+        parts.append(f'<text x="{x}" y="{H-18}" text-anchor="middle" class="ax">{label}</text>')
+    
+    # Overall average label
+    parts.append(f'<text x="{ml + (W - ml - mr) / 2:.1f}" y="{avg_y - 6:.1f}" text-anchor="middle" class="ax" fill="{INK}" style="font-size:7px">Overall avg (no association)</text>')
+    
+    return f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Average Profit Rank by Quantity Group">' + "".join(parts) + "</svg>"
 
 
 def qty_svg(qb):
@@ -653,9 +705,9 @@ __KPIS__
     </div>
     <div class="card s3">
       <div class="card-head">
-        <div><div class="eyebrow">Driver</div><h2>Margin by discount band</h2></div>
+        <div><div class="eyebrow">Driver</div><h2>Average Profit Rank by Quantity Group</h2></div>
       </div>
-      <div class="chart-wrap">__DISCOUNT__</div>
+      <div class="chart-wrap">__PROFIT_RANK__</div>
     </div>
   </section>
 
@@ -730,7 +782,7 @@ repl = {
     "__SEGSTRIP__": seg_strip,
     "__BESTCAT__": f"{cat['Profit'].idxmax()} \u00b7 {money(cat['Profit'].max())}",
     "__REGION__": region_rows,
-    "__DISCOUNT__": margin_band_svg(band),
+    "__PROFIT_RANK__": profit_rank_by_qty_svg(rank_by_qband, overall_rank),
     "__SUBCAT__": subcat_svg(sub_show, SUB_SPLIT),
     "__ANOVA__": anova_html,
     "__BESTCAT2__": f"{cat_mean.idxmax()} \u2014 {money(cat_mean.max(), 2)}/row",

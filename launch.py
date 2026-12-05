@@ -1,5 +1,5 @@
 import subprocess, sys, time, os
-os.chdir('C:\\Users\\Tshewang Dorji\\Project\\new')
+os.chdir('A:\\superstore-analysis')
 proc = subprocess.Popen(
     [sys.executable, '-m', 'streamlit', 'run', 'app.py',
      '--server.port', '8522',

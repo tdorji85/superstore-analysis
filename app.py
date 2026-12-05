@@ -42,7 +42,7 @@ MUTED = "#6E8097"
 # ----------------------------------------------------------------------------
 @st.cache_data
 def load_data():
-    df = pd.read_csv(Path("superstore_clean.csv"),
+    df = pd.read_csv(Path(__file__).parent / "frontend" / "public" / "superstore_clean.csv",
                      parse_dates=["Order Date", "Ship Date"])
     return df
 
@@ -414,11 +414,17 @@ with col4:
 
 with col5:
     with st.container(border=True):
-        st.markdown('<div class="eyebrow">Driver</div><h2>Margin by discount band</h2>', unsafe_allow_html=True)
-        fig_b = go.Figure()
-        fig_b.add_trace(go.Bar(x=band.index, y=band["Margin"], marker_color=[PRIMARY if i<2 else INK for i in range(len(band))]))
-        fig_b.update_layout(template="simple_white", height=300, margin=dict(l=0, r=0, t=10, b=0), yaxis_title="Margin %")
-        st.plotly_chart(fig_b, use_container_width=True)
+        st.markdown('<div class="eyebrow">Driver</div><h2>Average Profit Rank by Quantity Group</h2>', unsafe_allow_html=True)
+        df["Profit Rank"] = df["Profit"].rank()
+        qbins = [0,2,4,6,9,14]
+        qlabels = ["1\u20132","3\u20134","5\u20136","7\u20139","10\u201314"]
+        rank_by_qband = df.groupby(pd.cut(df["Quantity"], qbins, labels=qlabels))["Profit Rank"].mean()
+        overall_rank = df["Profit Rank"].mean()
+        fig_q = go.Figure()
+        fig_q.add_trace(go.Scatter(x=list(rank_by_qband.index.astype(str)), y=list(rank_by_qband.values), mode="lines+markers", line=dict(color=PRIMARY, width=2), marker=dict(size=8, color=PRIMARY), showlegend=False))
+        fig_q.add_trace(go.Scatter(x=list(rank_by_qband.index.astype(str)), y=[overall_rank]*len(rank_by_qband), mode="lines", line=dict(color="#1a1a1a", width=1.5, dash="dash"), opacity=0.7, name="Overall average rank (no association)", showlegend=True))
+        fig_q.update_layout(template="simple_white", height=300, margin=dict(l=0, r=0, t=10, b=0), yaxis_title="Mean profit rank", yaxis=dict(range=[1380, 2300]), legend=dict(x=0.5, y=1.08, xanchor="center", orientation="h", bordercolor="#E9EEF5", borderwidth=1))
+        st.plotly_chart(fig_q, use_container_width=True)
 
 # --- Row 3: Hypothesis ---
 with st.container(border=True):

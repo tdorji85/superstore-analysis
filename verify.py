@@ -1,5 +1,5 @@
 import ast
-with open('C:\\Users\\Tshewang Dorji\\Project\\new\\app.py', 'r', encoding='utf-8') as f:
+with open('A:\\superstore-analysis\\app.py', 'r', encoding='utf-8') as f:
     content = f.read()
 
 # Check for all key HTML elements
@@ -31,7 +31,7 @@ checks = {
     'Footer': 'Source: superstore_clean.csv' in content,
     'Pill labels': '.pill{display:inline-flex' in content,
     'Region rows': '.rrow{padding:4px 0' in content,
-    'Discount band': 'Margin by discount band' in content,
+    'Discount band chart': 'Average Profit Rank by Quantity Group' in content,
 }
 
 print("STRUCTURE CHECKS:")

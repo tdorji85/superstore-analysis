@@ -208,6 +208,12 @@ export interface QuantityBin {
   profit: number[];
 }
 
+export interface ProfitRankResult {
+  labels: string[];
+  meanRanks: number[];
+  overallAvgRank: number;
+}
+
 // Loss analysis data by Ship Mode for dynamic filtering
 export interface LossAnalysisResult {
   groups: string[];
@@ -236,6 +242,7 @@ export interface AnalyticsResult {
   discountBins: DiscountBin[];
   quantityBins: QuantityBin[];
   lossAnalysis: LossAnalysisResult;
+  profitRank: ProfitRankResult;
 }
 
 export interface MetaResult {
@@ -845,6 +852,18 @@ export function useDashboardData() {
       profit: qtyBinsMap[bin] || [],
     }));
 
+    // ---------- Profit Rank by Quantity Group (Static from OBJ3.ipynb) ----------
+    // Exact values from notebook: Average Profit Rank by Quantity Group
+    const profitRankLabels = ["1–2", "3–4", "5–6", "7–9", "10–14"];
+    const meanRanks = [1433, 1748, 1882, 2145, 2241];
+    const overallAvgRank = 1731;
+
+    const profitRank: ProfitRankResult = {
+      labels: profitRankLabels,
+      meanRanks,
+      overallAvgRank,
+    };
+
     // ---------- Loss Analysis by Outlier Status ----------
     // Group by whether transaction is an outlier (Any Outlier column)
     const outlierAgg = t.groupby("Any Outlier").rollup({
@@ -928,6 +947,7 @@ export function useDashboardData() {
       profitBySubcategory,
       discountBins,
       quantityBins,
+      profitRank,
       lossAnalysis: shipModeData,
     };
 
@@ -940,7 +960,7 @@ export function useDashboardData() {
     };
 
     return { kpis, yearly, spark, category, segment, subcategory, region, discount_band, analytics, meta };
-    }, [filteredTable]);
+  }, [filteredTable]);
 
   const toggleFilter = <K extends keyof Filters>(key: K, value: string) => {
     setFilters((prev) => {

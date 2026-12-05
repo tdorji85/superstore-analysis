@@ -160,7 +160,15 @@ export interface Analytics {
   profitBySubcategory: ProfitBySubcategoryResult;
   discountBins: DiscountBin[];
   quantityBins: QuantityBin[];
+  profitRank: ProfitRankResult;
   lossAnalysis: LossAnalysisData;
+}
+
+// Profit rank result type for dynamic computation
+export interface ProfitRankResult {
+  labels: string[];
+  meanRanks: number[];
+  overallAvgRank: number;
 }
 
 // Visualization-specific types (copied from useDashboardData.ts)

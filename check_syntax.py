@@ -1,5 +1,5 @@
 import ast
-with open('C:\\Users\\Tshewang Dorji\\Project\\new\\app.py', 'r', encoding='utf-8') as f:
+with open('A:\\superstore-analysis\\app.py', 'r', encoding='utf-8') as f:
     code = f.read()
 try:
     ast.parse(code)
